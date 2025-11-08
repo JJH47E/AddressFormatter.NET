@@ -6,6 +6,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Examples", "Examples", "{34
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AddressFormatter.DataBuilder", "src\AddressFormatter.DataBuilder\AddressFormatter.DataBuilder.csproj", "{0187742C-173B-4EF9-A3EE-6CB8FDDDFA62}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AddressFormatter.UnitTests", "src\AddressFormatter.UnitTests\AddressFormatter.UnitTests.csproj", "{B59B4BFE-787A-4954-8CD5-BAABA60591F2}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -20,5 +22,9 @@ Global
 		{0187742C-173B-4EF9-A3EE-6CB8FDDDFA62}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0187742C-173B-4EF9-A3EE-6CB8FDDDFA62}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0187742C-173B-4EF9-A3EE-6CB8FDDDFA62}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B59B4BFE-787A-4954-8CD5-BAABA60591F2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B59B4BFE-787A-4954-8CD5-BAABA60591F2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B59B4BFE-787A-4954-8CD5-BAABA60591F2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B59B4BFE-787A-4954-8CD5-BAABA60591F2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

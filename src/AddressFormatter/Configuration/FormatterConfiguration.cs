@@ -14,18 +14,16 @@ namespace AddressFormatter.Configuration
 
         public static void LoadConfiguration()
         {
-            var assemblyPath = Assembly.GetAssembly(typeof(FormatterConfiguration)).Location;
-            var assemblyDirectory = Path.GetDirectoryName(assemblyPath);
-
-            if (string.IsNullOrWhiteSpace(assemblyDirectory))
+            // TODO: Tidy this up
+            var assembly = Assembly.GetExecutingAssembly();
+            using (var stream = assembly.GetManifestResourceStream("AddressFormatter.Assets.templates.json"))
             {
-                throw new InvalidOperationException("Cannot determine the directory of the executing assembly.");
+                using (var streamReader = new StreamReader(stream))
+                {
+                    var json = streamReader.ReadToEnd();
+                    _templates = JsonSerializer.Deserialize<Dictionary<string, Template>>(json);
+                }
             }
-
-            var parentDirectory = Path.GetFullPath(Path.Combine(assemblyDirectory, "Assets"));
-            
-            var templatesJson = File.ReadAllText(Path.Combine(parentDirectory, "templates.json"));
-            _templates = JsonSerializer.Deserialize<Dictionary<string, Template>>(templatesJson);
         }
     }
 }

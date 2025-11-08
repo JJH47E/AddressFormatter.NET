@@ -1,18 +1,21 @@
-using System.Collections.Generic;
-using System.Text.Json.Serialization;
+using System;
+using System.Linq;
+using System.Text.RegularExpressions;
 using AddressFormatter.Configuration;
 
 namespace AddressFormatter
 {
     public class AddressFormatter
     {
+        private static string[] _validReplacementComponents = new[] {"state"};
+        
         /// <summary>
         /// Returns the country code for the given address, if none can be found the fallback is returned
         /// </summary>
         /// <param name="input">The input address</param>
         /// <param name="fallbackCountryCode">Optional country code to return if none can be resolved</param>
         /// <returns></returns>
-        public Address DetermineCountryCode(Address input, string? fallbackCountryCode)
+        public Address DetermineCountryCode(Address input, string? fallbackCountryCode = null)
         {
             var countryCode = input.CountryCode?.ToUpper();
 
@@ -31,7 +34,8 @@ namespace AddressFormatter
                 countryCode = "GB";
             }
 
-            if (FormatterConfiguration.Templates.TryGetValue(countryCode, out var template) && !string.IsNullOrWhiteSpace(template.UseCountry))
+            if (FormatterConfiguration.Templates.TryGetValue(countryCode, out var template) &&
+                !string.IsNullOrWhiteSpace(template.UseCountry))
             {
                 var oldCountryCode = countryCode;
                 countryCode = template.UseCountry.ToUpper();
@@ -40,10 +44,53 @@ namespace AddressFormatter
                     !string.IsNullOrWhiteSpace(oldTemplate.ChangeCountry))
                 {
                     var newCountry = oldTemplate.ChangeCountry;
+                    var componentRegex = new Regex(@"\$(\w*)");
+                    var componentMatch = componentRegex.Match(newCountry);
                     
-                    // need to do some reflection to access property by name here I reckon
+                    if (componentMatch.Success)
+                    {
+                        var componentKey = componentMatch.Groups[1].Value;
+                        var componentValue = input.GetValueByName(componentKey);
+
+                        newCountry = componentRegex.Replace(newCountry, 
+                            string.IsNullOrWhiteSpace(componentValue) ? 
+                                string.Empty : 
+                                componentValue, 1);
+                    }
+
+                    input.Country = newCountry;
+                }
+
+                if (!string.IsNullOrWhiteSpace(oldTemplate?.AddComponent) &&
+                    oldTemplate.AddComponent?.IndexOf('=') > -1)
+                {
+                    var split = oldTemplate.AddComponent.Split('=');
+                    if (_validReplacementComponents.FirstOrDefault(s => s == split[0]) != null)
+                    {
+                        input.SetValueByName(split[0], split[1]);
+                    }
                 }
             }
+
+            if (countryCode == "NL" && !string.IsNullOrWhiteSpace(input.State))
+            {
+                if (input.State == "Curaçao")
+                {
+                    countryCode = "CW";
+                    input.Country = "Curaçao";
+                } else if (input.State.Contains("sint maarten", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    input.Country = "SX";
+                    input.Country = "Sint Maarten";
+                } else if (input.State.Contains("aruba", StringComparison.InvariantCultureIgnoreCase))
+                {
+                    input.Country = "AW";
+                    input.Country = "Aruba";
+                }
+            }
+
+            input.CountryCode = countryCode;
+            return input;
         }
     }
 }

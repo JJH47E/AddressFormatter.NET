@@ -7,33 +7,32 @@
 
     <ItemGroup>
       <None Remove="Assets\abbreviations.json" />
-      <ClInclude Include="Assets\abbreviations.json">
+      <Resource Include="Assets\abbreviations.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </ClInclude>
+      </Resource>
       <None Remove="Assets\aliases.json" />
-      <ClInclude Include="Assets\aliases.json">
+      <Resource Include="Assets\aliases.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </ClInclude>
+      </Resource>
       <None Remove="Assets\country-names.json" />
-      <ClInclude Include="Assets\country-names.json">
+      <Resource Include="Assets\country-names.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </ClInclude>
+      </Resource>
       <None Remove="Assets\country-to-lang.json" />
-      <ClInclude Include="Assets\country-to-lang.json">
+      <Resource Include="Assets\country-to-lang.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </ClInclude>
+      </Resource>
       <None Remove="Assets\county-codes.json" />
-      <ClInclude Include="Assets\county-codes.json">
+      <Resource Include="Assets\county-codes.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </ClInclude>
+      </Resource>
       <None Remove="Assets\state-codes.json" />
-      <ClInclude Include="Assets\state-codes.json">
+      <Resource Include="Assets\state-codes.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </ClInclude>
-      <None Remove="Assets\templates.json" />
-      <ClInclude Include="Assets\templates.json">
+      </Resource>
+      <EmbededResource Include="Assets\templates.json">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </ClInclude>
+      </EmbededResource>
     </ItemGroup>
 
     <ItemGroup>
