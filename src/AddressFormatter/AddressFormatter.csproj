@@ -36,4 +36,8 @@
       </ClInclude>
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="System.Text.Json" Version="10.0.0-rc.2.25502.107" />
+    </ItemGroup>
+
 </Project>
