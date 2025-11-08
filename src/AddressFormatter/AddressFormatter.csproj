@@ -5,4 +5,35 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <None Remove="Assets\abbreviations.json" />
+      <ClInclude Include="Assets\abbreviations.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </ClInclude>
+      <None Remove="Assets\aliases.json" />
+      <ClInclude Include="Assets\aliases.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </ClInclude>
+      <None Remove="Assets\country-names.json" />
+      <ClInclude Include="Assets\country-names.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </ClInclude>
+      <None Remove="Assets\country-to-lang.json" />
+      <ClInclude Include="Assets\country-to-lang.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </ClInclude>
+      <None Remove="Assets\county-codes.json" />
+      <ClInclude Include="Assets\county-codes.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </ClInclude>
+      <None Remove="Assets\state-codes.json" />
+      <ClInclude Include="Assets\state-codes.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </ClInclude>
+      <None Remove="Assets\templates.json" />
+      <ClInclude Include="Assets\templates.json">
+        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      </ClInclude>
+    </ItemGroup>
+
 </Project>
