@@ -30,7 +30,7 @@ public static class FileLoader
         return yamlContent;
     }
 
-    public static void SaveConfigurationJson(string jsonPayload, string fileName)
+    public static void SaveConfigurationFile(string fileContent, string fileName)
     {
         var assemblyPath = Assembly.GetExecutingAssembly().Location;
         var assemblyDirectory = Path.GetDirectoryName(assemblyPath);
@@ -46,7 +46,7 @@ public static class FileLoader
         
         Console.WriteLine($"Attempting to save file to: {filePath}");
 
-        File.WriteAllText(filePath, jsonPayload);
+        File.WriteAllText(filePath, fileContent);
     }
     
     public static YamlFileData[] LoadManyConfigurationYaml(string directoryName)
