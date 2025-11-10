@@ -23,7 +23,7 @@ namespace AddressFormatter
         {
             var countryCode = input.CountryCode?.ToUpper();
 
-            if (!Templates.ContainsKey(countryCode) && !string.IsNullOrWhiteSpace(fallbackCountryCode))
+            if ((string.IsNullOrWhiteSpace(countryCode) || !Templates.ContainsKey(countryCode)) && !string.IsNullOrWhiteSpace(fallbackCountryCode))
             {
                 countryCode = fallbackCountryCode.ToUpper();
             }
@@ -84,11 +84,11 @@ namespace AddressFormatter
                     input.Country = "Curaçao";
                 } else if (input.State.Contains("sint maarten", StringComparison.InvariantCultureIgnoreCase))
                 {
-                    input.Country = "SX";
+                    countryCode = "SX";
                     input.Country = "Sint Maarten";
                 } else if (input.State.Contains("aruba", StringComparison.InvariantCultureIgnoreCase))
                 {
-                    input.Country = "AW";
+                    countryCode = "AW";
                     input.Country = "Aruba";
                 }
             }

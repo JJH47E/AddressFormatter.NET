@@ -6,47 +6,47 @@ namespace AddressFormatter.Configuration
     {
         public string? HouseNumber
         {
-            get => this["houseNumber"];
+            get => this.GetValueOrDefault("houseNumber");
             set => this["houseNumber"] = value;
         }
         public string? Road
         {
-            get => this["road"];
+            get => this.GetValueOrDefault("road");
             set => this["road"] = value;
         }
         public string? Neighbourhood
         {
-            get => this["neighbourhood"];
+            get => this.GetValueOrDefault("neighbourhood");
             set => this["neighbourhood"] = value;
         }
         public string? City
         {
-            get => this["city"];
+            get => this.GetValueOrDefault("city");
             set => this["city"] = value;
         }
         public string? Postcode
         {
-            get => this["postcode"];
+            get => this.GetValueOrDefault("postcode");
             set => this["postcode"] = value;
         }
         public string? County
         {
-            get => this["county"];
+            get => this.GetValueOrDefault("county");
             set => this["county"] = value;
         }
         public string? State
         {
-            get => this["state"];
+            get => this.GetValueOrDefault("state");
             set => this["state"] = value;
         }
         public string? Country
         {
-            get => this["country"];
+            get => this.GetValueOrDefault("country");
             set => this["country"] = value;
         }
         public string? CountryCode
         {
-            get => this["countryCode"];
+            get => this.GetValueOrDefault("countryCode");
             set => this["countryCode"] = value;
         }
     }
