@@ -8,5 +8,6 @@ namespace AddressFormatter.Configuration
         public string[][]? PostFormatReplace { get; set; }
         public string? UseCountry { get; set; }
         public string? ChangeCountry { get; set; }
+        public string? AddComponent { get; set; }
     }
 }

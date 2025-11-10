@@ -31,6 +31,7 @@ public class TemplateDataConverter
                 PostFormatReplace = valueDict.TryGetValue("postformat_replace", out var postFormatReplace) ? Extract2DArray<string>(postFormatReplace) : null,
                 UseCountry = valueDict.TryGetValue("use_country", out var useCountry) ? useCountry as string : null,
                 ChangeCountry = valueDict.TryGetValue("change_country", out var changeCountry) ? changeCountry as string : null,
+                AddComponent = valueDict.TryGetValue("add_component", out var addComponent) ? addComponent as string : null,
             };
         }
 
@@ -76,5 +77,8 @@ public class TemplateDataConverter
         [YamlMember(Alias = "change_country")]
         [JsonPropertyName("change_country")]
         public string? ChangeCountry { get; set; }
+        [YamlMember(Alias = "add_component")]
+        [JsonPropertyName("add_component")]
+        public string? AddComponent { get; set; }
     }
 }

@@ -9,7 +9,6 @@ public class AddressFormatterTests
 
     public AddressFormatterTests()
     {
-        FormatterConfiguration.LoadConfiguration();
         _sut = new AddressFormatter();
     }
 
@@ -20,7 +19,7 @@ public class AddressFormatterTests
         var address = new Address
         {
             CountryCode = "cz"
-        };
+        }.ToInternalAddress();
 
         // Act
         _sut.DetermineCountryCode(address);

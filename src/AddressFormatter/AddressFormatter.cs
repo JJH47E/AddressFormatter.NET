@@ -1,8 +1,12 @@
 using System;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using AddressFormatter.Configuration;
 
+using static AddressFormatter.Configuration.Configuration;
+
+[assembly: InternalsVisibleTo("AddressFormatter.UnitTests")]
 namespace AddressFormatter
 {
     public class AddressFormatter
@@ -15,11 +19,11 @@ namespace AddressFormatter
         /// <param name="input">The input address</param>
         /// <param name="fallbackCountryCode">Optional country code to return if none can be resolved</param>
         /// <returns></returns>
-        public Address DetermineCountryCode(Address input, string? fallbackCountryCode = null)
+        internal InternalAddress DetermineCountryCode(InternalAddress input, string? fallbackCountryCode = null)
         {
             var countryCode = input.CountryCode?.ToUpper();
 
-            if (!FormatterConfiguration.Templates.ContainsKey(countryCode) && !string.IsNullOrWhiteSpace(fallbackCountryCode))
+            if (!Templates.ContainsKey(countryCode) && !string.IsNullOrWhiteSpace(fallbackCountryCode))
             {
                 countryCode = fallbackCountryCode.ToUpper();
             }
@@ -34,13 +38,13 @@ namespace AddressFormatter
                 countryCode = "GB";
             }
 
-            if (FormatterConfiguration.Templates.TryGetValue(countryCode, out var template) &&
+            if (Templates.TryGetValue(countryCode, out var template) &&
                 !string.IsNullOrWhiteSpace(template.UseCountry))
             {
                 var oldCountryCode = countryCode;
                 countryCode = template.UseCountry.ToUpper();
 
-                if (FormatterConfiguration.Templates.TryGetValue(oldCountryCode, out var oldTemplate) &&
+                if (Templates.TryGetValue(oldCountryCode, out var oldTemplate) &&
                     !string.IsNullOrWhiteSpace(oldTemplate.ChangeCountry))
                 {
                     var newCountry = oldTemplate.ChangeCountry;
@@ -50,7 +54,7 @@ namespace AddressFormatter
                     if (componentMatch.Success)
                     {
                         var componentKey = componentMatch.Groups[1].Value;
-                        var componentValue = input.GetValueByName(componentKey);
+                        var componentValue = input[componentKey];
 
                         newCountry = componentRegex.Replace(newCountry, 
                             string.IsNullOrWhiteSpace(componentValue) ? 
@@ -67,7 +71,7 @@ namespace AddressFormatter
                     var split = oldTemplate.AddComponent.Split('=');
                     if (_validReplacementComponents.FirstOrDefault(s => s == split[0]) != null)
                     {
-                        input.SetValueByName(split[0], split[1]);
+                        input[split[0]] = split[1];
                     }
                 }
             }

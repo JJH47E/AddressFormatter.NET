@@ -138,6 +138,7 @@ public static class CodeGenerator
             sb.AppendLine($"                        FallbackTemplate = {GetLiteralRepresentation(template.FallbackTemplate)},");
             sb.AppendLine($"                        UseCountry = {GetLiteralRepresentation(template.UseCountry)},");
             sb.AppendLine($"                        ChangeCountry = {GetLiteralRepresentation(template.ChangeCountry)},");
+            sb.AppendLine($"                        AddComponent = {GetLiteralRepresentation(template.AddComponent)},");
 
             GenerateJaggedArrayProperty(sb, "Replace", template.Replace);
             GenerateJaggedArrayProperty(sb, "PostFormatReplace", template.PostFormatReplace);

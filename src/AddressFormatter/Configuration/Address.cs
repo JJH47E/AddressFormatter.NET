@@ -1,5 +1,3 @@
-using System;
-
 namespace AddressFormatter.Configuration
 {
     public class Address
@@ -13,17 +11,18 @@ namespace AddressFormatter.Configuration
         public string? State { get; set; }
         public string? Country { get; set; }
         public string? CountryCode { get; set; }
-        
-        internal string? GetValueByName(string propertyName) => propertyName.ToLowerInvariant() switch
+
+        internal InternalAddress ToInternalAddress() => new InternalAddress
         {
-            "state" => State,
-            _ => throw new InvalidOperationException($"Case for {propertyName} is not supported.")
-        };
-        
-        internal string? SetValueByName(string propertyName, string? propertyValue) => propertyName.ToLowerInvariant() switch
-        {
-            "state" => State,
-            _ => throw new InvalidOperationException($"Case for {propertyName} is not supported.")
+            HouseNumber = HouseNumber,
+            Road = Road,
+            Neighbourhood = Neighbourhood,
+            City = City,
+            Postcode = Postcode,
+            County = County,
+            State = State,
+            Country = Country,
+            CountryCode = CountryCode
         };
     }
 }
