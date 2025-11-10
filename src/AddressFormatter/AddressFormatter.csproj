@@ -6,36 +6,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <None Remove="Assets\abbreviations.json" />
-      <Resource Include="Assets\abbreviations.json">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </Resource>
-      <None Remove="Assets\aliases.json" />
-      <Resource Include="Assets\aliases.json">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </Resource>
-      <None Remove="Assets\country-names.json" />
-      <Resource Include="Assets\country-names.json">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </Resource>
-      <None Remove="Assets\country-to-lang.json" />
-      <Resource Include="Assets\country-to-lang.json">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </Resource>
-      <None Remove="Assets\county-codes.json" />
-      <Resource Include="Assets\county-codes.json">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </Resource>
-      <None Remove="Assets\state-codes.json" />
-      <Resource Include="Assets\state-codes.json">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </Resource>
-      <EmbededResource Include="Assets\templates.json">
-        <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </EmbededResource>
-    </ItemGroup>
-
-    <ItemGroup>
       <PackageReference Include="System.Text.Json" Version="10.0.0-rc.2.25502.107" />
     </ItemGroup>
 

@@ -16,6 +16,7 @@ public static class CodeGenerator
 
         if (typeof(TKey) == typeof(string)) keyTypeName = "string";
         if (typeof(TValue) == typeof(string)) valueTypeName = "string";
+        if (typeof(TValue) == typeof(string[])) valueTypeName = "string[]";
         if (typeof(TKey) == typeof(int)) keyTypeName = "int";
         if (typeof(TValue) == typeof(int)) valueTypeName = "int";
         
@@ -29,7 +30,7 @@ public static class CodeGenerator
         sb.AppendLine($"    /// <summary>");
         sb.AppendLine($"    /// Provides static, compile-time access to configuration settings.");
         sb.AppendLine($"    /// </summary>");
-        sb.AppendLine($"    public partial static class {className}");
+        sb.AppendLine($"    public static partial class {className}");
         sb.AppendLine("    {");
         sb.AppendLine("        /// <summary>");
         sb.AppendLine("        /// The key-value pairs are stored in a static, read-only dictionary.");
@@ -121,8 +122,8 @@ public static class CodeGenerator
         sb.AppendLine("        /// Key is the country code, Value is the Template object.");
         sb.AppendLine("        /// </summary>");
 
-        sb.AppendLine($"        public static readonly IReadOnlyDictionary<string, TemplateDataConverter.Template> {dictMemberName} = ");
-        sb.AppendLine($"            new Dictionary<string, TemplateDataConverter.Template>");
+        sb.AppendLine($"        public static readonly IReadOnlyDictionary<string, Template> {dictMemberName} = ");
+        sb.AppendLine($"            new Dictionary<string, Template>");
         sb.AppendLine("            {");
 
         foreach (var kvp in data)
@@ -130,7 +131,7 @@ public static class CodeGenerator
             var countryCodeLiteral = GetLiteralRepresentation(kvp.Key);
             var template = kvp.Value;
 
-            sb.AppendLine($"                {{ {countryCodeLiteral}, new TemplateDataConverter.Template");
+            sb.AppendLine($"                {{ {countryCodeLiteral}, new Template");
             sb.AppendLine("                    {");
 
             sb.AppendLine($"                        AddressTemplate = {GetLiteralRepresentation(template.AddressTemplate)},");
@@ -144,9 +145,6 @@ public static class CodeGenerator
             sb.AppendLine("                    }");
             sb.AppendLine("                },");
         }
-
-        sb.Length -= 3; 
-        sb.AppendLine();
 
         sb.AppendLine("            };");
         sb.AppendLine("    }");
@@ -366,14 +364,14 @@ public static class CodeGenerator
         if (value is string[] sa)
         {
             var sb = new StringBuilder();
-            sb.Append('[');
+            sb.Append("new[] {");
             foreach (var v in sa)
             {
                 sb.Append($"\"{v}\",");
             }
 
             sb.Length--;
-            sb.Append(']');
+            sb.Append('}');
             
             return sb.ToString();
         }

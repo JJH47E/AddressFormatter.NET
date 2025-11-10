@@ -40,7 +40,7 @@ public static class FileLoader
             throw new InvalidOperationException("Cannot determine the directory of the executing assembly.");
         }
 
-        var destinationDirectory = Path.GetFullPath(Path.Combine(assemblyDirectory, "..", "..", "..", "..", "AddressFormatter", "Assets"));
+        var destinationDirectory = Path.GetFullPath(Path.Combine(assemblyDirectory, "..", "..", "..", "..", "AddressFormatter", "Configuration"));
 
         var filePath = Path.Combine(destinationDirectory, fileName);
         

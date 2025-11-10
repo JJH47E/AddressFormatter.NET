@@ -83,7 +83,7 @@ var abbreviationsJsonString = abbreviationsConverter.ExtractData(abbreviationFil
 FileLoader.SaveConfigurationFile(
     CodeGenerator.GeneratePartialStaticDictionaryFileContent(
         JsonSerializer.Deserialize<Dictionary<string, ComponentReplacements[]>>(abbreviationsJsonString)!,
-        "CountryNames",
+        "Abbreviations",
         "Configuration",
-        "AddressFormatter.Cnfiguration"),
+        "AddressFormatter.Configuration"),
     "Configuration.Abbreviations.cs");
