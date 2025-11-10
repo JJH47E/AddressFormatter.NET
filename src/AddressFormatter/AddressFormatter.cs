@@ -11,7 +11,7 @@ namespace AddressFormatter
 {
     public class AddressFormatter
     {
-        private static string[] _validReplacementComponents = new[] {"state"};
+        private static readonly string[] ValidReplacementComponents = {"state"};
         
         /// <summary>
         /// Returns the country code for the given address, if none can be found the fallback is returned
@@ -69,7 +69,7 @@ namespace AddressFormatter
                     oldTemplate.AddComponent?.IndexOf('=') > -1)
                 {
                     var split = oldTemplate.AddComponent.Split('=');
-                    if (_validReplacementComponents.FirstOrDefault(s => s == split[0]) != null)
+                    if (ValidReplacementComponents.FirstOrDefault(s => s == split[0]) != null)
                     {
                         input[split[0]] = split[1];
                     }
@@ -78,15 +78,15 @@ namespace AddressFormatter
 
             if (countryCode == "NL" && !string.IsNullOrWhiteSpace(input.State))
             {
-                if (input.State == "Curaçao")
+                if (input.State.Equals("Curaçao", StringComparison.InvariantCultureIgnoreCase))
                 {
                     countryCode = "CW";
                     input.Country = "Curaçao";
-                } else if (input.State.Contains("sint maarten", StringComparison.InvariantCultureIgnoreCase))
+                } else if (input.State.Equals("sint maarten", StringComparison.InvariantCultureIgnoreCase))
                 {
                     countryCode = "SX";
                     input.Country = "Sint Maarten";
-                } else if (input.State.Contains("aruba", StringComparison.InvariantCultureIgnoreCase))
+                } else if (input.State.Equals("aruba", StringComparison.InvariantCultureIgnoreCase))
                 {
                     countryCode = "AW";
                     input.Country = "Aruba";
