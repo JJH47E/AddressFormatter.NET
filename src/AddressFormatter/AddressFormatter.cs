@@ -14,6 +14,18 @@ namespace AddressFormatter
     {
         private static readonly string[] KnownComponents = Aliases.Select(x => x.Alias).ToArray();
         private static readonly string[] ValidReplacementComponents = {"state"};
+        private static readonly string[] SmallDistrictCountries =
+        {
+            "BR",
+            "CR",
+            "ES",
+            "NI",
+            "PY",
+            "RO",
+            "TG",
+            "TM",
+            "XK"
+        };
         
         /// <summary>
         /// Returns the country code for the given address, if none can be found the fallback is returned
@@ -123,6 +135,33 @@ namespace AddressFormatter
             foreach (var key in keysToDelete)
             {
                 input[key] = null;
+            }
+
+            return input;
+        }
+
+        internal InternalAddress ApplyAliases(InternalAddress input)
+        {
+            var inputKeys = input.Keys.ToList();
+            var tailoredAliases = Aliases.ToList();
+
+            if (!SmallDistrictCountries.Contains(input.CountryCode))
+            {
+                tailoredAliases = tailoredAliases
+                    .Where(a => a.Alias != "district")
+                    .ToList();
+                
+                tailoredAliases.Add(AliasMapping.District);
+            }
+
+            foreach (var key in inputKeys)
+            {
+                var alias = tailoredAliases.FirstOrDefault(a => a.Alias == key);
+                if (alias != null &&
+                    (!input.ContainsKey(alias.Name) || string.IsNullOrWhiteSpace(input[alias.Name])))
+                {
+                    input[alias.Name] = input[alias.Alias];
+                }
             }
 
             return input;

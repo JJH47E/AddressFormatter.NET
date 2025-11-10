@@ -16,6 +16,7 @@ namespace AddressFormatter.Configuration
         public string? PublicBuilding { get; set; }
         public string? RoadReference { get; set; }
         public string? RoadReferenceIntl { get; set; }
+        public string? District { get; set; }
         public string? CityDistrict { get; set; }
         public string? LocalAdministrativeArea { get; set; }
         public string? CountyCode { get; set; }
@@ -39,6 +40,7 @@ namespace AddressFormatter.Configuration
             PublicBuilding = PublicBuilding,
             RoadReference = RoadReference,
             RoadReferenceIntl = RoadReferenceIntl,
+            District = District,
             CityDistrict = CityDistrict,
             LocalAdministrativeArea = LocalAdministrativeArea,
             CountyCode = CountyCode,

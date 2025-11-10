@@ -239,4 +239,87 @@ public class AddressFormatterTests
         address[expectedName].Should().Be(expectedValue);
         address.Should().NotContainKey("attention");
     }
+
+    [Fact]
+    public void ApplyAliases_WithAlias_ShouldApplyAlias()
+    {
+        // Arrange
+        var address = new Address
+        {
+            StreetNumber = "123"
+        }.ToInternalAddress();
+
+        // Act
+        _sut.ApplyAliases(address);
+
+        // Assert
+        address.HouseNumber.Should().Be("123");
+    }
+
+    [Fact]
+    public void ApplyAliases_WithHouseNumberKeyTypo_ShouldApplyAlias()
+    {
+        // Arrange
+        var address = new Address().ToInternalAddress();
+        // ReSharper disable once StringLiteralTypo
+        address["housenumber"] = "123";
+
+        // Act
+        _sut.ApplyAliases(address);
+
+        // Assert
+        address.HouseNumber.Should().Be("123");
+    }
+
+    [Fact]
+    public void ApplyAliases_WithExistingValue_ShouldNotOverrideAlias()
+    {
+        // Arrange
+        var address = new Address
+        {
+            StreetNumber = "123",
+            HouseNumber = "456"
+        }.ToInternalAddress();
+
+        // Act
+        _sut.ApplyAliases(address);
+
+        // Assert
+        address.HouseNumber.Should().Be("456");
+    }
+
+    [Fact]
+    public void ApplyAliases_WithCountryThatDoesNotNeedSpecialDistrictAlias_ShouldNotOverrideAlias()
+    {
+        // Arrange
+        var address = new Address
+        {
+            CountryCode = "br",
+            Neighbourhood = "123"
+        }.ToInternalAddress();
+
+        // Act
+        _sut.ApplyAliases(address);
+
+        // Assert
+        address.District.Should().BeNull();
+        address.StateDistrict.Should().BeNull();
+    }
+
+    [Fact]
+    public void ApplyAliases_WithCountryThatNeedsSpecialDistrictAlias_ShouldUseStateDistrict()
+    {
+        // Arrange
+        var address = new Address
+        {
+            District = "123"
+        }.ToInternalAddress();
+
+        // Act
+        _sut.ApplyAliases(address);
+
+        // Assert
+        address.District.Should().Be("123");
+        address.StateDistrict.Should().Be("123");
+    }
 }

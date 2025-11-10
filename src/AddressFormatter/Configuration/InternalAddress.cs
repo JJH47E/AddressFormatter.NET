@@ -80,6 +80,12 @@ namespace AddressFormatter.Configuration
             set => this["road_reference_intl"] = value;
         }
         
+        public string? District
+        {
+            get => this.GetValueOrDefault("district");
+            set => this["district"] = value;
+        }
+        
         public string? CityDistrict
         {
             get => this.GetValueOrDefault("city_district");
