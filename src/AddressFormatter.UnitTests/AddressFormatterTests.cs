@@ -209,4 +209,34 @@ public class AddressFormatterTests
         // Assert
         address.CountryCode.Should().Be("NL");
     }
+    
+    [Theory]
+    [InlineData("streetNumber", "street_number")]
+    [InlineData("houseNumber", "house_number")]
+    [InlineData("publicBuilding", "public_building")]
+    [InlineData("streetName", "street_name")]
+    [InlineData("roadReference", "road_reference")]
+    [InlineData("roadReferenceIntl", "road_reference_intl")]
+    [InlineData("cityDistrict", "city_district")]
+    [InlineData("localAdministrativeArea", "local_administrative_area")]
+    [InlineData("countyCode", "county_code")]
+    [InlineData("stateDistrict", "state_district")]
+    [InlineData("stateCode", "state_code")]
+    [InlineData("countryName", "country_name")]
+    [InlineData("countryCode", "country_code")]
+    public void NormalizeComponentKeys_WithKeysWithAlias_ShouldNormalizeThem(string aliasedName, string expectedName)
+    {
+        // Arrange
+        const string expectedValue = "value-123";
+        var address = new Address().ToInternalAddress();
+        address[aliasedName] = expectedValue;
+
+        // Act
+        _sut.NormalizeComponentKeys(address);
+
+        // Assert
+        address.Should().ContainKey(expectedName);
+        address[expectedName].Should().Be(expectedValue);
+        address.Should().NotContainKey("attention");
+    }
 }

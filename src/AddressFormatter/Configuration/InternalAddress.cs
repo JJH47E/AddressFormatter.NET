@@ -6,8 +6,8 @@ namespace AddressFormatter.Configuration
     {
         public string? HouseNumber
         {
-            get => this.GetValueOrDefault("houseNumber");
-            set => this["houseNumber"] = value;
+            get => this.GetValueOrDefault("house_number");
+            set => this["house_number"] = value;
         }
         public string? Road
         {
@@ -46,8 +46,74 @@ namespace AddressFormatter.Configuration
         }
         public string? CountryCode
         {
-            get => this.GetValueOrDefault("countryCode");
-            set => this["countryCode"] = value;
+            get => this.GetValueOrDefault("country_code");
+            set => this["country_code"] = value;
+        }
+        
+        public string? StreetNumber
+        {
+            get => this.GetValueOrDefault("street_number");
+            set => this["street_number"] = value;
+        }
+        
+        public string? StreetName
+        {
+            get => this.GetValueOrDefault("street_name");
+            set => this["street_name"] = value;
+        }
+        
+        public string? PublicBuilding
+        {
+            get => this.GetValueOrDefault("public_building");
+            set => this["public_building"] = value;
+        }
+        
+        public string? RoadReference
+        {
+            get => this.GetValueOrDefault("road_reference");
+            set => this["road_reference"] = value;
+        }
+        
+        public string? RoadReferenceIntl
+        {
+            get => this.GetValueOrDefault("road_reference_intl");
+            set => this["road_reference_intl"] = value;
+        }
+        
+        public string? CityDistrict
+        {
+            get => this.GetValueOrDefault("city_district");
+            set => this["city_district"] = value;
+        }
+        
+        public string? LocalAdministrativeArea
+        {
+            get => this.GetValueOrDefault("local_administrative_area");
+            set => this["local_administrative_area"] = value;
+        }
+        
+        public string? CountyCode
+        {
+            get => this.GetValueOrDefault("county_code");
+            set => this["county_code"] = value;
+        }
+        
+        public string? StateDistrict
+        {
+            get => this.GetValueOrDefault("state_district");
+            set => this["state_district"] = value;
+        }
+        
+        public string? StateCode
+        {
+            get => this.GetValueOrDefault("state_code");
+            set => this["state_code"] = value;
+        }
+        
+        public string? CountryName
+        {
+            get => this.GetValueOrDefault("country_name");
+            set => this["country_name"] = value;
         }
     }
 }

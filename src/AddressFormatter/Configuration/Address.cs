@@ -11,6 +11,17 @@ namespace AddressFormatter.Configuration
         public string? State { get; set; }
         public string? Country { get; set; }
         public string? CountryCode { get; set; }
+        public string? StreetNumber { get; set; }
+        public string? StreetName { get; set; }
+        public string? PublicBuilding { get; set; }
+        public string? RoadReference { get; set; }
+        public string? RoadReferenceIntl { get; set; }
+        public string? CityDistrict { get; set; }
+        public string? LocalAdministrativeArea { get; set; }
+        public string? CountyCode { get; set; }
+        public string? StateDistrict { get; set; }
+        public string? StateCode { get; set; }
+        public string? CountryName { get; set; }
 
         internal InternalAddress ToInternalAddress() => new InternalAddress
         {
@@ -22,7 +33,18 @@ namespace AddressFormatter.Configuration
             County = County,
             State = State,
             Country = Country,
-            CountryCode = CountryCode
+            CountryCode = CountryCode,
+            StreetNumber = StreetNumber,
+            StreetName = StreetName,
+            PublicBuilding = PublicBuilding,
+            RoadReference = RoadReference,
+            RoadReferenceIntl = RoadReferenceIntl,
+            CityDistrict = CityDistrict,
+            LocalAdministrativeArea = LocalAdministrativeArea,
+            CountyCode = CountyCode,
+            StateDistrict = StateDistrict,
+            StateCode = StateCode,
+            CountryName = CountryName
         };
     }
 }

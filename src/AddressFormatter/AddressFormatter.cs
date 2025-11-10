@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
@@ -11,6 +12,7 @@ namespace AddressFormatter
 {
     public class AddressFormatter
     {
+        private static readonly string[] KnownComponents = Aliases.Select(x => x.Alias).ToArray();
         private static readonly string[] ValidReplacementComponents = {"state"};
         
         /// <summary>
@@ -94,6 +96,35 @@ namespace AddressFormatter
             }
 
             input.CountryCode = countryCode;
+            return input;
+        }
+
+        internal InternalAddress NormalizeComponentKeys(InternalAddress input)
+        {
+            var inputKeys = input.Keys.ToList();
+            var keysToDelete = new List<string>();
+            var camelToSnakeRegex = new Regex("(?<=[a-z0-9])([A-Z])");
+
+            foreach (var originalKey in inputKeys)
+            {
+                var originalValue = input[originalKey];
+                var snaked = camelToSnakeRegex.Replace(originalKey, "_$1").ToLowerInvariant();
+
+                if (KnownComponents.Contains(snaked) && (!input.ContainsKey(snaked) || string.IsNullOrWhiteSpace(input[snaked])))
+                {
+                    if (originalValue != null) 
+                    {
+                        input[snaked] = $"{originalValue}";
+                        keysToDelete.Add(originalKey);
+                    }
+                }
+            }
+
+            foreach (var key in keysToDelete)
+            {
+                input[key] = null;
+            }
+
             return input;
         }
     }
