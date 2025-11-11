@@ -191,5 +191,30 @@ namespace AddressFormatter
             
             return foundMapping?.Key;
         }
+
+        internal string? GetCountyCode(string county, string? countryCode)
+        {
+            if (countryCode is null || !CountyCodes.TryGetValue(countryCode, out var countyCodes))
+            {
+                return null;
+            }
+            
+            var foundMapping = countyCodes.FirstOrDefault(e =>
+            {
+                if (e.Name != null && string.Equals(e.Name, county, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    return true;
+                }
+
+                if (e.Names != null && e.Names.Values.Any(n =>  n.IndexOf(county, StringComparison.CurrentCultureIgnoreCase) > -1))
+                {
+                    return true;
+                }
+
+                return false;
+            });
+
+            return foundMapping?.Key;
+        }
     }
 }

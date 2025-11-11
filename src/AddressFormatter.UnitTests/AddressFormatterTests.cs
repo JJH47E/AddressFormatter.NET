@@ -352,4 +352,34 @@ public class AddressFormatterTests
         // Assert
         result.Should().Be(null);
     }
+
+    [Fact]
+    public void GetCountyCode_WithCountyWithCode_ShouldReturnCode()
+    {
+        // Arrange/Act
+        var result = _sut.GetCountyCode("Alessandria", "IT");
+
+        // Assert
+        result.Should().Be("AL");
+    }
+
+    [Fact]
+    public void GetCountyCode_WithCountryWithoutCountyCodes_ShouldReturnNull()
+    {
+        // Arrange/Act
+        var result = _sut.GetCountyCode("Pardubice", "CZ");
+
+        // Assert
+        result.Should().Be(null);
+    }
+
+    [Fact]
+    public void GetCountyCode_WithNonExistentCounty_ShouldReturnNull()
+    {
+        // Arrange/Act
+        var result = _sut.GetCountyCode("Calcio", "IT");
+
+        // Assert
+        result.Should().Be(null);
+    }
 }
