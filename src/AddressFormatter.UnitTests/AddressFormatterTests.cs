@@ -322,4 +322,34 @@ public class AddressFormatterTests
         address.District.Should().Be("123");
         address.StateDistrict.Should().Be("123");
     }
+
+    [Fact]
+    public void GetStateCode_WithStateThatHasCode_ShouldReturnStateCode()
+    {
+        // Arrange/Act
+        var result = _sut.GetStateCode("Alabama", "US");
+
+        // Assert
+        result.Should().Be("AL");
+    }
+
+    [Fact]
+    public void GetStateCode_WithCountryWithoutStateCodes_ShouldReturnNull()
+    {
+        // Arrange/Act
+        var result = _sut.GetStateCode("Pardubice", "CZ");
+
+        // Assert
+        result.Should().Be(null);
+    }
+    
+    [Fact]
+    public void GetStateCode_WithStateDoesNotExist_ShouldReturnNull()
+    {
+        // Arrange/Act
+        var result = _sut.GetStateCode("Husky", "US");
+
+        // Assert
+        result.Should().Be(null);
+    }
 }

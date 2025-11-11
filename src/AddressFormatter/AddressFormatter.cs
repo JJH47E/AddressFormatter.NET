@@ -166,5 +166,30 @@ namespace AddressFormatter
 
             return input;
         }
+        
+        internal string? GetStateCode(string state, string? countryCode)
+        {
+            if (countryCode is null || !StateCodes.TryGetValue(countryCode, out var stateCodes))
+            {
+                return null;
+            }
+            
+            var foundMapping = stateCodes.FirstOrDefault(e =>
+            {
+                if (e.Name != null && string.Equals(e.Name, state, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    return true;
+                }
+
+                if (e.Names != null && e.Names.Values.Any(n =>  string.Equals(n, state, StringComparison.CurrentCultureIgnoreCase)))
+                {
+                    return true;
+                }
+
+                return false;
+            });
+            
+            return foundMapping?.Key;
+        }
     }
 }
