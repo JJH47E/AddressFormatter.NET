@@ -1,6 +1,6 @@
-using AddressFormatter.Configuration;
+using AddressFormatter.Core.Configuration;
 
-namespace AddressFormatter
+namespace AddressFormatter.Core
 {
     public interface IAddressFormatter
     {

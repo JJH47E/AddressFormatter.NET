@@ -11,7 +11,7 @@ var worldwideJsonString = generalConverter.ExtractData(worldwideYamlString);
 FileLoader.SaveConfigurationFile(
     CodeGenerator.GeneratePartialStaticTemplateObjectFileContent(
         JsonSerializer.Deserialize<Dictionary<string, TemplateDataConverter.Template>>(worldwideJsonString)!, "Templates", "Configuration",
-        "AddressFormatter.Configuration"),
+        "AddressFormatter.Core.Configuration"),
     "Configuration.Templates.cs");
 
 // Process `country2lang.yaml`
@@ -22,7 +22,7 @@ var countryToLangJsonString = countryLangConverter.ExtractData(countryToLangYaml
 FileLoader.SaveConfigurationFile(
     CodeGenerator.GenerateStaticClassFileContent(
         JsonSerializer.Deserialize<Dictionary<string, string[]>>(countryToLangJsonString)!, "CountryToLang", "Configuration",
-        "AddressFormatter.Configuration"),
+        "AddressFormatter.Core.Configuration"),
     "Configuration.CountryToLang.cs");
 
 // Process `state_codes.yaml`
@@ -35,7 +35,7 @@ FileLoader.SaveConfigurationFile(
         stateCodesDict,
         "StateCodes",
         "Configuration", 
-        "AddressFormatter.Configuration"),
+        "AddressFormatter.Core.Configuration"),
     "Configuration.StateCodes.cs");
 
 // Process `county_codes.yaml`
@@ -47,7 +47,7 @@ FileLoader.SaveConfigurationFile(
         countyCodesDict,
         "CountyCodes",
         "Configuration", 
-        "AddressFormatter.Configuration"),
+        "AddressFormatter.Core.Configuration"),
     "Configuration.CountyCodes.cs");
 
 // Process `components.yaml`
@@ -60,7 +60,7 @@ FileLoader.SaveConfigurationFile(
         JsonSerializer.Deserialize<List<AliasMapping>>(aliasMappingsJson)!,
         "Aliases",
         "Configuration",
-        "AddressFormatter.Configuration"),
+        "AddressFormatter.Core.Configuration"),
     "Configuration.Aliases.cs");
 
 // Process `country_codes.yaml`
@@ -71,7 +71,7 @@ var countryCodesJson = countryCodeConverter.ExtractData(countryCodesYamlString);
 FileLoader.SaveConfigurationFile(
     CodeGenerator.GenerateStaticClassFileContent(
         JsonSerializer.Deserialize<Dictionary<string, string>>(countryCodesJson)!, "CountryNames", "Configuration",
-        "AddressFormatter.Configuration"),
+        "AddressFormatter.Core.Configuration"),
     "Configuration.CountryNames.cs");
 
 // Process `abbreviations/`
@@ -85,5 +85,5 @@ FileLoader.SaveConfigurationFile(
         JsonSerializer.Deserialize<Dictionary<string, ComponentReplacements[]>>(abbreviationsJsonString)!,
         "Abbreviations",
         "Configuration",
-        "AddressFormatter.Configuration"),
+        "AddressFormatter.Core.Configuration"),
     "Configuration.Abbreviations.cs");

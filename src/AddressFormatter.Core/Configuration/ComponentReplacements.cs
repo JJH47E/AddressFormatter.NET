@@ -1,4 +1,4 @@
-namespace AddressFormatter.Configuration
+namespace AddressFormatter.Core.Configuration
 {
     public class ComponentReplacements
     {

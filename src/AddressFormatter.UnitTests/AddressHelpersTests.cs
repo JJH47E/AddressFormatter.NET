@@ -1,4 +1,5 @@
-using AddressFormatter.Configuration;
+using AddressFormatter.Core;
+using AddressFormatter.Core.Configuration;
 using AwesomeAssertions;
 
 namespace AddressFormatter.UnitTests;

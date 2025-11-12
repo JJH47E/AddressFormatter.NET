@@ -30,7 +30,7 @@ public static class CodeGenerator
         sb.AppendLine($"    /// <summary>");
         sb.AppendLine($"    /// Provides static, compile-time access to configuration settings.");
         sb.AppendLine($"    /// </summary>");
-        sb.AppendLine($"    public static partial class {className}");
+        sb.AppendLine($"    internal static partial class {className}");
         sb.AppendLine("    {");
         sb.AppendLine("        /// <summary>");
         sb.AppendLine("        /// The key-value pairs are stored in a static, read-only dictionary.");
@@ -70,7 +70,7 @@ public static class CodeGenerator
         sb.AppendLine($"namespace {namespaceName}");
         sb.AppendLine("{");
 
-        sb.AppendLine($"    public static partial class {className}");
+        sb.AppendLine($"    internal static partial class {className}");
         sb.AppendLine("    {");
 
         sb.AppendLine("        /// <summary>");
@@ -114,7 +114,7 @@ public static class CodeGenerator
         sb.AppendLine($"namespace {namespaceName}");
         sb.AppendLine("{");
         
-        sb.AppendLine($"    public static partial class {className}");
+        sb.AppendLine($"    internal static partial class {className}");
         sb.AppendLine("    {");
         
         sb.AppendLine("        /// <summary>");
@@ -200,7 +200,7 @@ public static class CodeGenerator
         sb.AppendLine($"namespace {namespaceName}");
         sb.AppendLine("{");
 
-        sb.AppendLine($"    public static partial class {className}");
+        sb.AppendLine($"    internal static partial class {className}");
         sb.AppendLine("    {");
 
         sb.AppendLine("        /// <summary>");
@@ -271,7 +271,7 @@ public static class CodeGenerator
         sb.AppendLine($"namespace {namespaceName}");
         sb.AppendLine("{");
 
-        sb.AppendLine($"    public static partial class {className}");
+        sb.AppendLine($"    internal static partial class {className}");
         sb.AppendLine("    {");
         
         sb.AppendLine("        /// <summary>");

@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using AddressFormatter.Configuration;
-using static AddressFormatter.Configuration.Configuration;
+using AddressFormatter.Core.Configuration;
+using static AddressFormatter.Core.Configuration.Configuration;
 
 [assembly: InternalsVisibleTo("AddressFormatter.UnitTests")]
-namespace AddressFormatter
+namespace AddressFormatter.Core
 {
     internal static class AddressCleaner
     {

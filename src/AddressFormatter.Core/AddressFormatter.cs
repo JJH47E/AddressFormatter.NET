@@ -1,8 +1,8 @@
 using System.Linq;
-using AddressFormatter.Configuration;
-using static AddressFormatter.Configuration.Configuration;
+using AddressFormatter.Core.Configuration;
+using static AddressFormatter.Core.Configuration.Configuration;
 
-namespace AddressFormatter
+namespace AddressFormatter.Core
 {
     public class AddressFormatter : IAddressFormatter
     {

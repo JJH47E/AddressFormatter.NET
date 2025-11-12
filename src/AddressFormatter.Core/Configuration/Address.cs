@@ -1,4 +1,7 @@
-namespace AddressFormatter.Configuration
+using System.Runtime.CompilerServices;
+
+[assembly: InternalsVisibleTo("AddressFormatter.UnitTests")]
+namespace AddressFormatter.Core.Configuration
 {
     public class Address
     {

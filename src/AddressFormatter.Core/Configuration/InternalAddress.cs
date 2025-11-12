@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace AddressFormatter.Configuration
+namespace AddressFormatter.Core.Configuration
 {
     internal class InternalAddress : Dictionary<string, string?>
     {

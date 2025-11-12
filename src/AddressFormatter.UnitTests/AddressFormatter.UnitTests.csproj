@@ -22,7 +22,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\AddressFormatter\AddressFormatter.csproj" />
+      <ProjectReference Include="..\AddressFormatter.Core\AddressFormatter.Core.csproj" />
     </ItemGroup>
 
 </Project>

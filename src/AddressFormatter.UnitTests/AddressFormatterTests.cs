@@ -1,15 +1,15 @@
-using AddressFormatter.Configuration;
+using AddressFormatter.Core.Configuration;
 using AwesomeAssertions;
 
 namespace AddressFormatter.UnitTests;
 
 public class AddressFormatterTests
 {
-    private readonly AddressFormatter _formatter;
+    private readonly Core.AddressFormatter _formatter;
 
     public AddressFormatterTests()
     {
-        _formatter = new AddressFormatter();
+        _formatter = new Core.AddressFormatter();
     }
 
     [Fact]

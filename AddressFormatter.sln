@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AddressFormatter", "src\AddressFormatter\AddressFormatter.csproj", "{C76A3E29-E640-48A4-853F-01A5C18AB6F1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AddressFormatter.Core", "src\AddressFormatter.Core\AddressFormatter.Core.csproj", "{C76A3E29-E640-48A4-853F-01A5C18AB6F1}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Examples", "Examples", "{34F7939C-149F-4232-B071-B79A414865FE}"
 EndProject

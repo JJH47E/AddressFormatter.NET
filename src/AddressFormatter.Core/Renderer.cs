@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using AddressFormatter.Configuration;
+using AddressFormatter.Core.Configuration;
 using Nustache.Core;
-using Template = AddressFormatter.Configuration.Template;
 
-namespace AddressFormatter
+[assembly: InternalsVisibleTo("AddressFormatter.UnitTests")]
+namespace AddressFormatter.Core
 {
+    using Template = global::AddressFormatter.Core.Configuration.Template;
+
     internal class Renderer
     {
         private const RegexOptions DefaultOptions = 
