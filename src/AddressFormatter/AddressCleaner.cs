@@ -125,6 +125,8 @@ namespace AddressFormatter
                     unknownComponents.Add(inputKey);
                 }
             }
+            
+            unknownComponents = unknownComponents.Where(x => !string.IsNullOrWhiteSpace(input[x])).ToList();
 
             if (unknownComponents.Any())
             {
