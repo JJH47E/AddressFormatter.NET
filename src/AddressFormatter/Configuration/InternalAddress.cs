@@ -128,6 +128,12 @@ namespace AddressFormatter.Configuration
             set => this["village"] = value;
         }
 
+        public string? Restaurant
+        {
+            get => this.GetValueOrDefault("restaurant");
+            set => this["restaurant"] = value;
+        }
+
         public string? Attention
         {
             get => this.GetValueOrDefault("attention");

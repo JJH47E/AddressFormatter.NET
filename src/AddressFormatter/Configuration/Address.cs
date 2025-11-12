@@ -24,6 +24,7 @@ namespace AddressFormatter.Configuration
         public string? StateCode { get; set; }
         public string? CountryName { get; set; }
         public string? Village { get; set; }
+        public string? Restaurant { get; set; }
 
         internal InternalAddress ToInternalAddress() => new InternalAddress
         {
@@ -48,7 +49,8 @@ namespace AddressFormatter.Configuration
             StateDistrict = StateDistrict,
             StateCode = StateCode,
             CountryName = CountryName,
-            Village = Village
+            Village = Village,
+            Restaurant = Restaurant
         };
     }
 }
