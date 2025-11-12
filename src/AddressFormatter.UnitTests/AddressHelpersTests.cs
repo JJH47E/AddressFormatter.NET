@@ -3,15 +3,8 @@ using AwesomeAssertions;
 
 namespace AddressFormatter.UnitTests;
 
-public class AddressFormatterTests
+public class AddressHelpersTests
 {
-    private readonly AddressFormatter _sut;
-
-    public AddressFormatterTests()
-    {
-        _sut = new AddressFormatter();
-    }
-
     [Fact]
     public void DetermineCountryCode_WithCountryCode_ShouldConvertToUpperCase()
     {
@@ -22,7 +15,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.CountryCode.Should().Be("CZ");
@@ -38,7 +31,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.CountryCode.Should().Be("czx");
@@ -51,7 +44,7 @@ public class AddressFormatterTests
         var address = new Address().ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.CountryCode.Should().BeNull();
@@ -67,7 +60,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.CountryCode.Should().Be("GB");
@@ -83,7 +76,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.CountryCode.Should().Be("CH");
@@ -100,7 +93,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.CountryCode.Should().Be("FR");
@@ -119,7 +112,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.Country.Should().Be("Saint Helena, United Kingdom");
@@ -136,7 +129,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.Country.Should().Be(", United Kingdom");
@@ -153,7 +146,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.CountryCode.Should().Be("SX");
@@ -170,7 +163,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.CountryCode.Should().Be("CW");
@@ -187,7 +180,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.CountryCode.Should().Be("AW");
@@ -204,7 +197,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.DetermineCountryCode(address);
+        AddressHelpers.DetermineCountryCode(address);
 
         // Assert
         address.CountryCode.Should().Be("NL");
@@ -232,7 +225,7 @@ public class AddressFormatterTests
         address[aliasedName] = expectedValue;
 
         // Act
-        _sut.NormalizeComponentKeys(address);
+        AddressHelpers.NormalizeComponentKeys(address);
 
         // Assert
         address.Should().ContainKey(expectedName);
@@ -250,7 +243,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.ApplyAliases(address);
+        AddressHelpers.ApplyAliases(address);
 
         // Assert
         address.HouseNumber.Should().Be("123");
@@ -265,7 +258,7 @@ public class AddressFormatterTests
         address["housenumber"] = "123";
 
         // Act
-        _sut.ApplyAliases(address);
+        AddressHelpers.ApplyAliases(address);
 
         // Assert
         address.HouseNumber.Should().Be("123");
@@ -282,7 +275,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.ApplyAliases(address);
+        AddressHelpers.ApplyAliases(address);
 
         // Assert
         address.HouseNumber.Should().Be("456");
@@ -299,7 +292,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.ApplyAliases(address);
+        AddressHelpers.ApplyAliases(address);
 
         // Assert
         address.District.Should().BeNull();
@@ -316,7 +309,7 @@ public class AddressFormatterTests
         }.ToInternalAddress();
 
         // Act
-        _sut.ApplyAliases(address);
+        AddressHelpers.ApplyAliases(address);
 
         // Assert
         address.District.Should().Be("123");
