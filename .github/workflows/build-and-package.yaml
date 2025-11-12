@@ -1,0 +1,45 @@
+name: Build and Package
+
+on:
+  push:
+    branches:
+      - main
+    
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: '8.0.x'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Run DataBuilder Tool
+        run: |
+          echo "Running data builder tool to generate any necessary static data..."
+          dotnet run --project src/AddressFormatter.DataBuilder/AddressFormatter.DataBuilder.csproj --configuration Release
+
+      - name: Restore Project Dependencies
+        run: dotnet restore
+
+      # --- 2. PACK CORE LIBRARY ---
+      - name: Pack AddressFormatter.Core
+        # This creates the YourLibrary.Core.1.0.0.nupkg file
+        run: dotnet pack src/AddressFormatter.Core/AddressFormatter.Core.csproj --configuration Release --output ${{ github.workspace }}/nuget_packages
+
+      # --- 3. PACK DEPENDENCY INJECTION LIBRARY ---
+      - name: Pack AddressFormatter.DependencyInjection
+        # This creates the YourLibrary.DependencyInjection.1.0.0.nupkg file,
+        # which depends on YourLibrary.Core.
+        run: dotnet pack src/AddressFormatter.DependencyInjection/AddressFormatter.DependencyInjection.csproj --configuration Release --output ${{ github.workspace }}/nuget_packages
+
+      # Final step, maybe create a new release?
