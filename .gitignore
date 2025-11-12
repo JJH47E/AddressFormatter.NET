@@ -6,3 +6,4 @@ riderModule.iml
 **/.DS_Store
 /src/AddressFormatter.Core/Configuration/Configuration.*.cs
 !/src/AddressFormatter.Core/Configuration/Configuration.KnownComponents.cs
+.idea/
