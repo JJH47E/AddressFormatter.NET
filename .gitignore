@@ -4,5 +4,5 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 **/.DS_Store
-/src/AddressFormatter/Configuration/Configuration.*.cs
-!/src/AddressFormatter/Configuration/Configuration.KnownComponents.cs
+/src/AddressFormatter.Core/Configuration/Configuration.*.cs
+!/src/AddressFormatter.Core/Configuration/Configuration.KnownComponents.cs
