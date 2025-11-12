@@ -13,7 +13,7 @@ services.AddAddressFormatter();
 
 using var serviceProvider = services.BuildServiceProvider();
 
-Address inputAddress = GetAddressInput();
+var inputAddress = GetAddressInput();
 
 Console.WriteLine("\n---------------------------------");
 Console.ForegroundColor = ConsoleColor.Yellow;
@@ -24,7 +24,7 @@ try
 {
     var formatter = serviceProvider.GetRequiredService<IAddressFormatter>();
 
-    string formatted = formatter.Format(inputAddress);
+    var formatted = formatter.Format(inputAddress);
 
     Console.ForegroundColor = ConsoleColor.Green;
     Console.WriteLine("\n[SUCCESS] IAddressFormatter resolved and used.");
