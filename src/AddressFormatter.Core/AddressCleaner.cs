@@ -84,7 +84,7 @@ namespace AddressFormatter.Core
                             var val = componentRegex.Replace(replacement[0], string.Empty);
                             var valRegex = new Regex(val);
 
-                            if (valRegex.IsMatch(input[inputKey]!))
+                            if (!string.IsNullOrWhiteSpace(input[inputKey]) && valRegex.IsMatch(input[inputKey]!))
                             {
                                 input[inputKey] = valRegex.Replace(input[inputKey] ?? string.Empty, replacement[1]);
                             }

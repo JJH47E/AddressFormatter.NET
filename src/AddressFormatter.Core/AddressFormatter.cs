@@ -6,6 +6,12 @@ namespace AddressFormatter.Core
 {
     public class AddressFormatter : IAddressFormatter
     {
+        /// <summary>
+        /// Formats the given address
+        /// </summary>
+        /// <param name="input">The address to format</param>
+        /// <param name="options">Optional options for formatting</param>
+        /// <returns></returns>
         public static string FormatAddress(Address input, AddressFormatterOptions? options = null)
         {
             var realInput = input.ToInternalAddress();
@@ -32,6 +38,12 @@ namespace AddressFormatter.Core
             return result;
         }
 
+        /// <summary>
+        /// Formats the given address and returns the result as an array of the address lines
+        /// </summary>
+        /// <param name="input">The address to format</param>
+        /// <param name="options">Optional options for formatting</param>
+        /// <returns></returns>
         public static string[] FormatAddressLines(Address input, AddressFormatterOptions? options = null)
         {
             var result = FormatAddress(input, options);
@@ -39,7 +51,20 @@ namespace AddressFormatter.Core
             return result.Split('\n').Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
         }
         
+        /// <summary>
+        /// Formats the given address
+        /// </summary>
+        /// <param name="input">The address to format</param>
+        /// <param name="options">Optional options for formatting</param>
+        /// <returns></returns>
         public string Format(Address input, AddressFormatterOptions? options = null) => FormatAddress(input, options);
+        
+        /// <summary>
+        /// Formats the given address and returns the result as an array of the address lines
+        /// </summary>
+        /// <param name="input">The address to format</param>
+        /// <param name="options">Optional options for formatting</param>
+        /// <returns></returns>
         public string[] FormatLines(Address input, AddressFormatterOptions? options = null) => FormatAddressLines(input, options);
     }
 }
