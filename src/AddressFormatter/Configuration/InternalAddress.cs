@@ -122,6 +122,12 @@ namespace AddressFormatter.Configuration
             set => this["country_name"] = value;
         }
 
+        public string? Village
+        {
+            get => this.GetValueOrDefault("village");
+            set => this["village"] = value;
+        }
+
         public string? Attention
         {
             get => this.GetValueOrDefault("attention");

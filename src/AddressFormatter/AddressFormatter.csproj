@@ -6,6 +6,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="Nustache" Version="1.16.0.10" />
       <PackageReference Include="System.Text.Json" Version="10.0.0-rc.2.25502.107" />
     </ItemGroup>
 
