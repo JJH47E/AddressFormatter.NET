@@ -33,16 +33,13 @@ jobs:
       - name: Restore Project Dependencies
         run: dotnet restore
 
-      # --- 2. PACK CORE LIBRARY ---
+      - name: Run Unit Tests
+        run: dotnet test src/AddressFormatter.UnitTests/AddressFormatter.UnitTests.csproj --configuration Release --no-restore
+
       - name: Pack AddressFormatter.Core
-        # This creates the YourLibrary.Core.1.0.0.nupkg file
         run: dotnet pack src/AddressFormatter.Core/AddressFormatter.Core.csproj --configuration Release --output ${{ github.workspace }}/nuget_packages
 
-      # --- 3. PACK DEPENDENCY INJECTION LIBRARY ---
       - name: Pack AddressFormatter.DependencyInjection
-        # This creates the YourLibrary.DependencyInjection.1.0.0.nupkg file,
-        # which depends on YourLibrary.Core.
         run: dotnet pack src/AddressFormatter.DependencyInjection/AddressFormatter.DependencyInjection.csproj --configuration Release --output ${{ github.workspace }}/nuget_packages
 
       # Final step, maybe create a new release?
-
