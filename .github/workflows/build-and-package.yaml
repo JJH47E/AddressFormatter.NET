@@ -1,10 +1,16 @@
-name: Build and Package
+name: Build, Package and Release
 
 on: 
   workflow_dispatch:
+    inputs:
+      tag_version:
+        description: 'The semantic version tag to apply (e.g., v1.0.1)'
+        required: true
+        type: string
 
 env:
   DOTNET_VERSION: '8.0.x'
+  PACKAGE_DIR: nuget_packages
 
 jobs:
   publish:
@@ -38,5 +44,30 @@ jobs:
       - name: Pack AddressFormatter.DependencyInjection
         run: dotnet pack src/AddressFormatter.DependencyInjection/AddressFormatter.DependencyInjection.csproj --configuration Release --output ${{ github.workspace }}/nuget_packages
 
-      # Final step, maybe create a new release?
+      - name: Create and Push Git Tag
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Setting up git user..."
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+          TAG_VERSION=${{ github.event.inputs.tag_version }}
+          echo "Creating and pushing tag: $TAG_VERSION"
+
+          # Create the tag
+          git tag $TAG_VERSION -m "Release $TAG_VERSION"
+          
+          # Push the tag to GitHub
+          git push origin $TAG_VERSION
+          
+      - name: Create GitHub Release 🚀
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag_version }}
+          name: Release ${{ github.event.inputs.tag_version }}
+          draft: false 
+          prerelease: ${{ contains(github.event.inputs.tag_version, 'alpha') || contains(github.event.inputs.tag_version, 'beta') }}
+          files: ${{ github.workspace }}/${{ env.PACKAGE_DIR }}/*.nupkg
+
 
