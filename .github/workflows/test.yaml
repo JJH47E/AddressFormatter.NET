@@ -8,13 +8,10 @@ on:
 
 env:
   DOTNET_VERSION: '8.0.x'
-  PACKAGE_DIR: nuget_packages
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     
     steps:
       - name: Checkout Repository
