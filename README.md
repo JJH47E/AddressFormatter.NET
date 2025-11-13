@@ -33,3 +33,25 @@ Palo Alto, CA 94303
 United States of America
 */
 ```
+
+### AddressFormatter.Core
+
+```c#
+Console.Write(AddressFormatter.Format(new Address {
+    HouseNumber = "301",
+    Road = "Hamilton Avenue",
+    Neighbourhood = "Crescent Park",
+    City = "Palo Alto",
+    Postcode = "94303",
+    County = "Santa Clara County",
+    State = "California",
+    Country = "United States of America",
+    CountryCode = "US"
+}));
+
+/*
+301 Hamilton Avenue
+Palo Alto, CA 94303
+United States of America
+*/
+```
