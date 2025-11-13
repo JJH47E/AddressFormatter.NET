@@ -2,6 +2,15 @@
 
 A reimplementation of [fragaria/address-formatter](https://github.com/fragaria/address-formatter) for dotnet!
 
+## Installation
+
+AddressFormatter is available on Nuget.
+
+- AddressFormatter.Core
+    - https://www.nuget.org/packages/AddressFormatter.Core/
+- AddressFormatter.DependencyInjection
+    - https://www.nuget.org/packages/AddressFormatter.DependencyInjection/
+
 ## Usage
 
 ### AddressFormatter.DependencyInjection
