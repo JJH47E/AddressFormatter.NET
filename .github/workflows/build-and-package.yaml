@@ -1,10 +1,6 @@
 name: Build and Package
 
-on:
-  push:
-    branches:
-      - main
-    
+on: 
   workflow_dispatch:
 
 env:
@@ -43,3 +39,4 @@ jobs:
         run: dotnet pack src/AddressFormatter.DependencyInjection/AddressFormatter.DependencyInjection.csproj --configuration Release --output ${{ github.workspace }}/nuget_packages
 
       # Final step, maybe create a new release?
+
