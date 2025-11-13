@@ -1,0 +1,48 @@
+name: Build & Test
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  PACKAGE_DIR: nuget_packages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Setup .NET SDK ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Run DataBuilder Tool
+        run: |
+          echo "Running data builder tool to generate any necessary static data..."
+          dotnet run --project src/AddressFormatter.DataBuilder/AddressFormatter.DataBuilder.csproj --configuration Release
+
+      - name: Restore Project Dependencies
+        run: dotnet restore
+
+      - name: Run Unit Tests
+        run: dotnet test src/AddressFormatter.UnitTests/AddressFormatter.UnitTests.csproj --configuration Release --no-restore
+
+      - name: Pack AddressFormatter.Core
+        run: dotnet pack src/AddressFormatter.Core/AddressFormatter.Core.csproj --configuration Release --output ${{ github.workspace }}/nuget_packages
+
+      - name: Pack AddressFormatter.DependencyInjection
+        run: dotnet pack src/AddressFormatter.DependencyInjection/AddressFormatter.DependencyInjection.csproj --configuration Release --output ${{ github.workspace }}/nuget_packages
+
+
+
