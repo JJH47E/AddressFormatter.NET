@@ -1,0 +1,64 @@
+name: Publish
+
+on: 
+  workflow_dispatch:
+    inputs:
+      tag_version:
+        description: 'The semantic version tag to publish (e.g., v1.0.1)'
+        required: true
+        type: string
+
+env:
+  DOTNET_VERSION: '8.0.x'
+  PACKAGE_DIR: nuget_packages
+  NUGET_FEED_URL: 'http://fill.this.out'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure .NET for Publishing
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x' 
+    
+      - name: Determine Target Version
+        id: get_version
+        run: |
+          TAG_VERSION=${{ github.event.inputs.tag_version }}
+          echo "Using required input version: $TAG_VERSION"
+          echo "VERSION=$TAG_VERSION" >> $GITHUB_ENV
+    
+      - name: Download Release Assets
+        run: |
+          mkdir ${{ github.workspace }}/nuget_artifacts          
+          echo "Downloading artifacts for release tag: ${{ env.VERSION }}"
+          gh release download ${{ env.VERSION }} --dir ${{ github.workspace }}/nuget_artifacts --pattern "*.nupkg"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    
+      - name: Publish Packages to NuGet.org
+        run: |
+          PACKAGES_COUNT=$(ls -1 ${{ github.workspace }}/nuget_artifacts/*.nupkg 2>/dev/null | wc -l)
+          if [ $PACKAGES_COUNT -eq 0 ]; then
+            echo "Error: No .nupkg files were found to publish. Download step may have failed or no assets matched the pattern."
+            exit 1
+          fi
+          
+          echo "Found $PACKAGES_COUNT package(s). Publishing..."
+    
+          for package in ${{ github.workspace }}/nuget_artifacts/*.nupkg; do
+            echo "Publishing $package..."
+            dotnet nuget push "$package" \
+              --source "${{ env.NUGET_FEED_URL }}" \
+              --api-key "${{ secrets.NUGET_API_KEY }}" \
+              --skip-duplicate
+          done
+        
+        env:
+          # MANDATORY: This secret must be configured in your repository settings
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          
+      - name: Cleanup Artifacts
+        run: rm -rf ${{ github.workspace }}/nuget_artifacts
