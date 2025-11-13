@@ -23,7 +23,7 @@ Console.ReadKey();
 
 static string Prompt(string promptText)
 {
-    Console.Write($"\n{promptText}: ");
+    Console.Write($"{promptText}: ");
     return Console.ReadLine() ?? string.Empty;
 }
 
