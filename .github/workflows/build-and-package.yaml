@@ -35,7 +35,7 @@ jobs:
           dotnet run --project src/AddressFormatter.DataBuilder/AddressFormatter.DataBuilder.csproj --configuration Release
 
       - name: Restore Project Dependencies
-        run: dotnet restore
+        run: dotnet restore src/AddressFormatter.UnitTests/AddressFormatter.UnitTests.csproj
 
       - name: Run Unit Tests
         run: dotnet test src/AddressFormatter.UnitTests/AddressFormatter.UnitTests.csproj --configuration Release --no-restore

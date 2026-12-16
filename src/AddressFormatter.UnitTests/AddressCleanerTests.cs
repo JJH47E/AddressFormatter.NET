@@ -284,4 +284,94 @@ public class AddressCleanerTests
         // Assert
         result.CountryCode.Should().Be("JP");
     }
+
+    [Fact]
+    public void CleanupInput_WithAbbreviate_ShouldAbbreviateWordsAfterWhitespace()
+    {
+        // Arrange
+        var address = new Address
+        {
+            CountryCode = "US",
+            Road = "Fifth Avenue"
+        }.ToInternalAddress();
+
+        // Act
+        var result = AddressCleaner.CleanupInput(address, [], new AddressFormatterOptions { Abbreviate = true });
+
+        // Assert
+        result.Road.Should().Be("Fifth Ave");
+    }
+
+    [Fact]
+    public void CleanupInput_WithAbbreviate_ShouldAbbreviateAtStartAndMiddleOfValue()
+    {
+        // Arrange
+        var address = new Address
+        {
+            CountryCode = "US",
+            Road = "Avenue of the Americas Street"
+        }.ToInternalAddress();
+
+        // Act
+        var result = AddressCleaner.CleanupInput(address, [], new AddressFormatterOptions { Abbreviate = true });
+
+        // Assert
+        result.Road.Should().Be("Ave of the Americas St");
+    }
+
+    [Fact]
+    public void CleanupInput_WithAbbreviate_ShouldNotAbbreviatePartialWords()
+    {
+        // Arrange
+        var address = new Address
+        {
+            CountryCode = "US",
+            Road = "Streetsboro Road"
+        }.ToInternalAddress();
+
+        // Act
+        var result = AddressCleaner.CleanupInput(address, [], new AddressFormatterOptions { Abbreviate = true });
+
+        // Assert
+        result.Road.Should().StartWith("Streetsboro");
+    }
+
+    [Fact]
+    public void GetCountyCode_WithCountyContainingKnownName_ShouldReturnCountyCode()
+    {
+        // Arrange/Act
+        var result = AddressCleaner.GetCountyCode("Città metropolitana di Firenze", "IT");
+
+        // Assert
+        result.Should().Be("FI");
+    }
+
+    [Fact]
+    public void CleanupInput_WithReplacementsCalledRepeatedly_ShouldGiveSameResult()
+    {
+        // Arrange
+        var replacements = new[]
+        {
+            new[] { "city=^Alt-", "" },
+            new[] { "Strasse$", "Str." }
+        };
+
+        for (var i = 0; i < 3; i++)
+        {
+            var address = new Address
+            {
+                City = "Alt-Berlin",
+                Road = "Hauptstrasse"
+            }.ToInternalAddress();
+            address["place"] = "Alt-Platz Strasse";
+
+            // Act
+            var result = AddressCleaner.CleanupInput(address, replacements);
+
+            // Assert
+            result.City.Should().Be("Berlin");
+            result.Road.Should().Be("Hauptstrasse");
+            result["place"].Should().Be("Alt-Platz Str.");
+        }
+    }
 }

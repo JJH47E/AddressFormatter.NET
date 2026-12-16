@@ -2,10 +2,12 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using AddressFormatter.Core.Configuration;
 using Stubble.Core;
 using Stubble.Core.Builders;
+using Stubble.Core.Parser;
 
 [assembly: InternalsVisibleTo("AddressFormatter.UnitTests")]
 namespace AddressFormatter.Core
@@ -18,7 +20,14 @@ namespace AddressFormatter.Core
             RegexOptions.Singleline |
             RegexOptions.Compiled;
 
-        private static readonly StubbleVisitorRenderer _stubbleVisitorRenderer = new StubbleBuilder().Build();
+        // Stubble's default parsed-template cache only holds 15 entries. Every country template and
+        // every {{#first}} section body is a separate entry, so a multi-country workload would
+        // re-parse templates constantly. Size it to comfortably hold every bundled template.
+        private const uint TemplateCacheSize = 4096;
+
+        private static readonly StubbleVisitorRenderer _stubbleVisitorRenderer = new StubbleBuilder()
+            .Configure(settings => settings.SetMustacheParser(new CachedMustacheParser(TemplateCacheSize)))
+            .Build();
 
         private static readonly Regex FirstSeparatorRegex =
             new Regex(@"\s*\|\|\s*", RegexOptions.Compiled);
@@ -42,16 +51,29 @@ namespace AddressFormatter.Core
             (new Regex(@"\n\n+", DefaultOptions), "\n")
         };
 
-        private static string Dedupe(string[] inputChunks, string delimiter)
-        {
-            var seen = new HashSet<string>(inputChunks.Length, StringComparer.Ordinal);
-            var result = new List<string>(inputChunks.Length);
+        private static bool IsNewYork(string chunk) =>
+            string.Equals(chunk, "new york", StringComparison.OrdinalIgnoreCase);
 
-            foreach (var chunk in inputChunks)
+        /// <summary>
+        /// Removes repeated ", "-separated chunks from a single line.
+        /// </summary>
+        private static string DedupeChunks(string line)
+        {
+            if (line.IndexOf(", ", StringComparison.Ordinal) < 0)
+            {
+                return line;
+            }
+
+            var chunks = line.Split(", ");
+            var seen = new HashSet<string>(chunks.Length, StringComparer.Ordinal);
+            var result = new List<string>(chunks.Length);
+
+            foreach (var chunk in chunks)
             {
                 var trimmedChunk = chunk.Trim();
 
-                if (string.Equals(trimmedChunk, "new york", StringComparison.OrdinalIgnoreCase))
+                // "New York" is never deduped (e.g. "New York, New York")
+                if (IsNewYork(trimmedChunk))
                 {
                     seen.Add(trimmedChunk);
                     result.Add(trimmedChunk);
@@ -64,20 +86,58 @@ namespace AddressFormatter.Core
                 }
             }
 
-            return string.Join(delimiter, result);
+            return string.Join(", ", result);
+        }
+
+        /// <summary>
+        /// Removes repeated lines, and repeated ", "-separated chunks within each line.
+        /// </summary>
+        private static string Dedupe(string text)
+        {
+            var lines = text.Split('\n');
+            var seen = new HashSet<string>(lines.Length, StringComparer.Ordinal);
+            var result = new StringBuilder(text.Length);
+            var isFirstLine = true;
+
+            foreach (var line in lines)
+            {
+                var trimmedLine = line.Trim();
+                string? toAppend = null;
+
+                if (IsNewYork(trimmedLine))
+                {
+                    seen.Add(trimmedLine);
+                    toAppend = trimmedLine;
+                }
+                else if (seen.Add(trimmedLine))
+                {
+                    toAppend = DedupeChunks(trimmedLine);
+                }
+
+                if (toAppend != null)
+                {
+                    if (!isFirstLine)
+                    {
+                        result.Append('\n');
+                    }
+
+                    result.Append(toAppend);
+                    isFirstLine = false;
+                }
+            }
+
+            return result.ToString();
         }
 
         private static string CleanupRender(string text)
         {
             var modifiedText = text;
-            foreach (var replacementRegex in CleanupReplacementsRegex)
+            foreach (var (regex, replacement) in CleanupReplacementsRegex)
             {
-                modifiedText = replacementRegex.Item1.Replace(modifiedText, replacementRegex.Item2);
+                modifiedText = regex.Replace(modifiedText, replacement);
             }
 
-            modifiedText = Dedupe(modifiedText.Split('\n'), "\n");
-
-            return modifiedText.Trim();
+            return Dedupe(modifiedText).Trim();
         }
 
         private static Func<string, object> GetFirstHelper(Dictionary<string, object?> objectInput)

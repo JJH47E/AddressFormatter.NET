@@ -4,6 +4,17 @@
 > **Target Framework:** `netstandard2.1`  
 > **Hot Path:** `AddressFormatter.FormatAddress` / `FormatAddressLines`
 
+## Implementation Status
+
+All Critical, Moderate and Info findings below have been addressed. Notes on items where the final implementation differs from the recommendation:
+
+- **C2 (Dedupe):** comma-level deduplication *was* intended (it mirrors the reference `cleanupRender` in OpenCage's address-formatter, and the `cr` / `ph` OpenCage testcases depend on it). The discarded `modifier` result was a bug, not dead work. `Dedupe` now dedupes ", "-separated chunks within each line, and runs once after the regex loop instead of on all 12 iterations.
+- **C1 (abbreviations):** the abbreviation regex was mis-ported (`$@"(^|\\s)...\\b"` in a verbatim string matches a literal backslash), so abbreviations never applied. It is now `(^|\s)Src\b` with substitution `${1}Dest`, cached per `ComponentReplacement`. Template `replace` rules are parsed once per template and cached.
+- **M4 (`GetCountyCode`):** the substring check was reversed. It now checks whether the input county *contains* a known name (e.g. "Città metropolitana di Firenze" → `FI`), matching the reference implementation.
+- **Stubble template cache (new):** Stubble's default parsed-template cache holds only 15 entries, fewer than the number of distinct templates and `{{#first}}` bodies. It is now sized to 4096. This doubled throughput across the OpenCage testcase corpus.
+
+Verified against all 471 OpenCage `testcases` (468 → 471 passing).
+
 ## Executive Summary
 
 Every call to `AddressFormatter.FormatAddress` executes a 6-stage pipeline. Profiling the code statically reveals significant CPU and heap-allocation overhead concentrated in three areas:

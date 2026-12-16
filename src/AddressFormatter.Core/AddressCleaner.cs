@@ -59,6 +59,69 @@ namespace AddressFormatter.Core
         private static Regex GetCachedRegex(string pattern) =>
             DynamicRegexCache.GetOrAdd(pattern, p => new Regex(p, RegexOptions.Compiled));
 
+        /// <summary>
+        /// A template "replace" rule, parsed once. Rules are either "component=regex" (only applied
+        /// to that component) or a bare regex (applied to every component).
+        /// </summary>
+        private sealed class ParsedReplacement
+        {
+            public ParsedReplacement(string[] replacement)
+            {
+                Pattern = replacement[0];
+                Replacement = replacement[1];
+                PrefixLength = Pattern.IndexOf('=');
+                FullRegex = new Lazy<Regex>(() => GetCachedRegex(Pattern));
+                ValueRegex = PrefixLength < 0
+                    ? FullRegex
+                    : new Lazy<Regex>(() => GetCachedRegex(Pattern.Substring(PrefixLength + 1)));
+            }
+
+            public string Pattern { get; }
+            public string Replacement { get; }
+            public int PrefixLength { get; }
+            public Lazy<Regex> FullRegex { get; }
+            public Lazy<Regex> ValueRegex { get; }
+
+            public Regex GetRegexFor(string inputKey)
+            {
+                if (Pattern.Length > inputKey.Length &&
+                    Pattern[inputKey.Length] == '=' &&
+                    Pattern.StartsWith(inputKey, StringComparison.OrdinalIgnoreCase))
+                {
+                    // inputKey is normally the text before the first '='; anything else is a key
+                    // containing '=' itself, which gets an uncommon-path lookup.
+                    return inputKey.Length == PrefixLength
+                        ? ValueRegex.Value
+                        : GetCachedRegex(Pattern.Substring(inputKey.Length + 1));
+                }
+
+                return FullRegex.Value;
+            }
+        }
+
+        private static readonly ConditionalWeakTable<string[][], ParsedReplacement[]> ParsedReplacementsCache =
+            new ConditionalWeakTable<string[][], ParsedReplacement[]>();
+
+        private static ParsedReplacement[] GetParsedReplacements(string[][] replacements) =>
+            ParsedReplacementsCache.GetValue(replacements, r =>
+            {
+                var parsed = new ParsedReplacement[r.Length];
+                for (var i = 0; i < r.Length; i++)
+                {
+                    parsed[i] = new ParsedReplacement(r[i]);
+                }
+
+                return parsed;
+            });
+
+        private static readonly ConditionalWeakTable<ComponentReplacement, Tuple<Regex, string>> AbbreviationCache =
+            new ConditionalWeakTable<ComponentReplacement, Tuple<Regex, string>>();
+
+        private static Tuple<Regex, string> GetAbbreviation(ComponentReplacement replacement) =>
+            AbbreviationCache.GetValue(replacement, r => Tuple.Create(
+                GetCachedRegex($@"(^|\s){r.Src}\b"),
+                "${1}" + r.Dest));
+
         internal static string? GetStateCode(string state, string? countryCode)
         {
             if (countryCode is null || !StateCodeLookup.TryGetValue(countryCode, out var stateLookup))
@@ -87,7 +150,8 @@ namespace AddressFormatter.Core
                 {
                     foreach (var name in mapping.Names.Values)
                     {
-                        if (name.IndexOf(county, StringComparison.OrdinalIgnoreCase) > -1)
+                        // e.g. "Città metropolitana di Firenze" contains the known name "Firenze"
+                        if (county.IndexOf(name, StringComparison.OrdinalIgnoreCase) > -1)
                         {
                             return mapping.Key;
                         }
@@ -110,6 +174,7 @@ namespace AddressFormatter.Core
 
             if (replacements != null && replacements.Length > 0)
             {
+                var parsedReplacements = GetParsedReplacements(replacements);
                 foreach (var inputKey in input.Keys)
                 {
                     var currentValue = input[inputKey];
@@ -118,21 +183,9 @@ namespace AddressFormatter.Core
                         continue;
                     }
 
-                    foreach (var replacement in replacements)
+                    foreach (var replacement in parsedReplacements)
                     {
-                        var pattern = replacement[0];
-                        if (pattern.Length > inputKey.Length &&
-                            pattern[inputKey.Length] == '=' &&
-                            pattern.StartsWith(inputKey, StringComparison.OrdinalIgnoreCase))
-                        {
-                            var valRegex = GetCachedRegex(pattern.Substring(inputKey.Length + 1));
-                            currentValue = valRegex.Replace(currentValue, replacement[1]);
-                        }
-                        else
-                        {
-                            var replacementRegex = GetCachedRegex(pattern);
-                            currentValue = replacementRegex.Replace(currentValue, replacement[1]);
-                        }
+                        currentValue = replacement.GetRegexFor(inputKey).Replace(currentValue, replacement.Replacement);
                     }
 
                     input[inputKey] = currentValue;
@@ -210,8 +263,8 @@ namespace AddressFormatter.Core
 
                             foreach (var replacement in abbreviation.Replacements)
                             {
-                                var replacementRegex = GetCachedRegex($@"(^|\\s){replacement.Src}\\b");
-                                componentValue = replacementRegex.Replace(componentValue, $"$1${replacement.Dest}");
+                                var (regex, substitution) = GetAbbreviation(replacement);
+                                componentValue = regex.Replace(componentValue, substitution);
                             }
 
                             input[abbreviation.Component] = componentValue;
