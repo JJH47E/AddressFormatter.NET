@@ -24,12 +24,12 @@ public class AbbreviationsConverter
                     Dest = kvp2.Value
                 }).ToArray()
             }).ToArray();
-            
+
             var countryName = Path.GetFileNameWithoutExtension(yamlFile.FileName);
 
             abbreviationMap[countryName.ToUpper()] = convertedMap;
         }
-        
+
 
         return JsonSerializer.Serialize(abbreviationMap, new JsonSerializerOptions
         {

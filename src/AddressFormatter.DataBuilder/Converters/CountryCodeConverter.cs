@@ -12,7 +12,7 @@ public partial class CountryCodeConverter
         var cleanedYaml = DataSanitizer().Replace(yamlInput, ": $1");
 
         var deserializer = new DeserializerBuilder().Build();
-        
+
         var countryMap = deserializer.Deserialize<Dictionary<string, string>>(cleanedYaml);
 
         return JsonSerializer.Serialize(countryMap, new JsonSerializerOptions

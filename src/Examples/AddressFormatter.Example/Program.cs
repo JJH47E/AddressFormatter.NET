@@ -1,4 +1,4 @@
-﻿using AddressFormatter.Core.Configuration;
+using AddressFormatter.Core.Configuration;
 
 Console.ForegroundColor = ConsoleColor.Cyan;
 Console.WriteLine("--- Address Formatter Core Demo ---");
@@ -11,7 +11,10 @@ Console.WriteLine("\n---------------------------------");
 
 var formatter = new AddressFormatter.Core.AddressFormatter();
 
-var formatted = formatter.Format(inputAddress);
+var formatted = formatter.Format(inputAddress, new AddressFormatterOptions
+{
+    AppendCountry = true,
+});
 
 Console.ForegroundColor = ConsoleColor.Green;
 Console.WriteLine("\n[SUCCESS]");

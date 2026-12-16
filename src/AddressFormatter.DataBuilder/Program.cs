@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using AddressFormatter.DataBuilder;
 using AddressFormatter.DataBuilder.Converters;
 using AddressFormatter.DataBuilder.Generators;
@@ -34,7 +34,7 @@ FileLoader.SaveConfigurationFile(
     CodeGenerator.GenerateStateCodeFileContent(
         stateCodesDict,
         "StateCodes",
-        "Configuration", 
+        "Configuration",
         "AddressFormatter.Core.Configuration"),
     "Configuration.StateCodes.cs");
 
@@ -46,7 +46,7 @@ FileLoader.SaveConfigurationFile(
     CodeGenerator.GenerateStateCodeFileContent(
         countyCodesDict,
         "CountyCodes",
-        "Configuration", 
+        "Configuration",
         "AddressFormatter.Core.Configuration"),
     "Configuration.CountyCodes.cs");
 

@@ -7,10 +7,10 @@ public class StateCodesConverter
     public Dictionary<string, CodeMapping[]> ExtractData(string yamlInput)
     {
         var deserializer = new DeserializerBuilder().Build();
-        
+
         var countryMap = deserializer.Deserialize<Dictionary<string, Dictionary<string, object>>>(yamlInput);
         var convertedMap = new Dictionary<string, CodeMapping[]>();
-        
+
 
         foreach (var kvp in countryMap)
         {
@@ -24,7 +24,7 @@ public class StateCodesConverter
                         // Use LINQ to project the Dictionary<object, object> to Dictionary<string, string>
                         // This handles the necessary conversion of the keys/values to strings.
                         names = rawNames.ToDictionary(
-                            k => k.Key.ToString()!, 
+                            k => k.Key.ToString()!,
                             v => v.Value.ToString()!
                         );
                         name = null;
@@ -35,7 +35,7 @@ public class StateCodesConverter
                         name = kvp2.Value as string;
                         names = null;
                     }
-                    
+
                     return new CodeMapping()
                     {
                         Key = kvp2.Key,
@@ -51,7 +51,8 @@ public class StateCodesConverter
 
     public class CodeMapping
     {
-        public string Key { get; set; } public string? Name { get; set; }
+        public string Key { get; set; }
+        public string? Name { get; set; }
         public Dictionary<string, string>? Names { get; set; }
     }
 }

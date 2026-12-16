@@ -7,3 +7,4 @@ riderModule.iml
 /src/AddressFormatter.Core/Configuration/Configuration.*.cs
 !/src/AddressFormatter.Core/Configuration/Configuration.KnownComponents.cs
 .idea/
+.vs/

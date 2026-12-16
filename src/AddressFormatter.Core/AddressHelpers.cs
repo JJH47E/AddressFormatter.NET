@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using AddressFormatter.Core.Configuration;
@@ -11,8 +10,13 @@ namespace AddressFormatter.Core
 {
     internal static class AddressHelpers
     {
-        private static readonly string[] ValidReplacementComponents = {"state"};
-        private static readonly string[] SmallDistrictCountries =
+        private static readonly Regex ComponentRegex =
+            new Regex(@"\$(\w*)", RegexOptions.Compiled);
+
+        private static readonly Regex CamelToSnakeRegex =
+            new Regex("(?<=[a-z0-9])([A-Z])", RegexOptions.Compiled);
+
+        private static readonly HashSet<string> SmallDistrictCountries = new HashSet<string>(StringComparer.Ordinal)
         {
             "BR",
             "CR",
@@ -24,14 +28,30 @@ namespace AddressFormatter.Core
             "TM",
             "XK"
         };
-        
+
+        private static readonly Dictionary<string, string> AliasLookup = BuildAliasLookup();
+
+        private static Dictionary<string, string> BuildAliasLookup()
+        {
+            var lookup = new Dictionary<string, string>(Aliases.Count, StringComparer.Ordinal);
+            foreach (var mapping in Aliases)
+            {
+                if (!lookup.ContainsKey(mapping.Alias))
+                {
+                    lookup[mapping.Alias] = mapping.Name;
+                }
+            }
+
+            return lookup;
+        }
+
         internal static InternalAddress DetermineCountryCode(InternalAddress input, string? fallbackCountryCode = null)
         {
-            var countryCode = input.CountryCode?.ToUpper();
+            var countryCode = input.CountryCode?.ToUpperInvariant();
 
             if ((string.IsNullOrWhiteSpace(countryCode) || !Templates.ContainsKey(countryCode)) && !string.IsNullOrWhiteSpace(fallbackCountryCode))
             {
-                countryCode = fallbackCountryCode.ToUpper();
+                countryCode = fallbackCountryCode.ToUpperInvariant();
             }
 
             if (string.IsNullOrWhiteSpace(countryCode) || countryCode.Length != 2)
@@ -47,38 +67,35 @@ namespace AddressFormatter.Core
             if (Templates.TryGetValue(countryCode, out var template) &&
                 !string.IsNullOrWhiteSpace(template.UseCountry))
             {
-                var oldCountryCode = countryCode;
-                countryCode = template.UseCountry.ToUpper();
+                countryCode = template.UseCountry.ToUpperInvariant();
 
-                if (Templates.TryGetValue(oldCountryCode, out var oldTemplate) &&
-                    !string.IsNullOrWhiteSpace(oldTemplate.ChangeCountry))
+                if (!string.IsNullOrWhiteSpace(template.ChangeCountry))
                 {
-                    var newCountry = oldTemplate.ChangeCountry;
-                    var componentRegex = new Regex(@"\$(\w*)");
-                    var componentMatch = componentRegex.Match(newCountry);
-                    
+                    var newCountry = template.ChangeCountry;
+                    var componentMatch = ComponentRegex.Match(newCountry);
+
                     if (componentMatch.Success)
                     {
                         var componentKey = componentMatch.Groups[1].Value;
-                        var componentValue = input[componentKey];
+                        var componentValue = input.GetValueOrDefault(componentKey);
 
-                        newCountry = componentRegex.Replace(newCountry, 
-                            string.IsNullOrWhiteSpace(componentValue) ? 
-                                string.Empty : 
+                        newCountry = ComponentRegex.Replace(newCountry,
+                            string.IsNullOrWhiteSpace(componentValue) ?
+                                string.Empty :
                                 componentValue, 1);
                     }
 
                     input.Country = newCountry;
                 }
 
-                if (!string.IsNullOrWhiteSpace(oldTemplate?.AddComponent) &&
-                    oldTemplate.AddComponent?.IndexOf('=') > -1)
+                if (!string.IsNullOrWhiteSpace(template.AddComponent) &&
+                    template.AddComponent.StartsWith("state=", StringComparison.Ordinal))
                 {
-                    var split = oldTemplate.AddComponent.Split('=');
-                    if (ValidReplacementComponents.FirstOrDefault(s => s == split[0]) != null)
-                    {
-                        input[split[0]] = split[1];
-                    }
+                    var eqIndex = template.AddComponent.IndexOf('=');
+                    var nextEqIndex = template.AddComponent.IndexOf('=', eqIndex + 1);
+                    input["state"] = nextEqIndex > -1
+                        ? template.AddComponent.Substring(eqIndex + 1, nextEqIndex - eqIndex - 1)
+                        : template.AddComponent.Substring(eqIndex + 1);
                 }
             }
 
@@ -88,11 +105,13 @@ namespace AddressFormatter.Core
                 {
                     countryCode = "CW";
                     input.Country = "Curaçao";
-                } else if (input.State.Equals("sint maarten", StringComparison.InvariantCultureIgnoreCase))
+                }
+                else if (input.State.Equals("sint maarten", StringComparison.InvariantCultureIgnoreCase))
                 {
                     countryCode = "SX";
                     input.Country = "Sint Maarten";
-                } else if (input.State.Equals("aruba", StringComparison.InvariantCultureIgnoreCase))
+                }
+                else if (input.State.Equals("aruba", StringComparison.InvariantCultureIgnoreCase))
                 {
                     countryCode = "AW";
                     input.Country = "Aruba";
@@ -105,28 +124,33 @@ namespace AddressFormatter.Core
 
         internal static InternalAddress NormalizeComponentKeys(InternalAddress input)
         {
-            var inputKeys = input.Keys.ToList();
-            var keysToDelete = new List<string>();
-            var camelToSnakeRegex = new Regex("(?<=[a-z0-9])([A-Z])");
+            var inputKeys = new string[input.Count];
+            input.Keys.CopyTo(inputKeys, 0);
+            List<string>? keysToDelete = null;
 
             foreach (var originalKey in inputKeys)
             {
                 var originalValue = input[originalKey];
-                var snaked = camelToSnakeRegex.Replace(originalKey, "_$1").ToLowerInvariant();
+                var snaked = CamelToSnakeRegex.Replace(originalKey, "_$1").ToLowerInvariant();
 
-                if (KnownComponents.Contains(snaked) && (!input.ContainsKey(snaked) || string.IsNullOrWhiteSpace(input[snaked])))
+                if (KnownComponents.Contains(snaked) &&
+                    (!input.TryGetValue(snaked, out var existingValue) || string.IsNullOrWhiteSpace(existingValue)))
                 {
-                    if (originalValue != null) 
+                    if (originalValue != null)
                     {
-                        input[snaked] = $"{originalValue}";
+                        input[snaked] = originalValue;
+                        keysToDelete ??= new List<string>();
                         keysToDelete.Add(originalKey);
                     }
                 }
             }
 
-            foreach (var key in keysToDelete)
+            if (keysToDelete != null)
             {
-                input[key] = null;
+                foreach (var key in keysToDelete)
+                {
+                    input[key] = null;
+                }
             }
 
             return input;
@@ -134,25 +158,25 @@ namespace AddressFormatter.Core
 
         internal static InternalAddress ApplyAliases(InternalAddress input)
         {
-            var inputKeys = input.Keys.ToList();
-            var tailoredAliases = Aliases.ToList();
-
-            if (!SmallDistrictCountries.Contains(input.CountryCode))
-            {
-                tailoredAliases = tailoredAliases
-                    .Where(a => a.Alias != "district")
-                    .ToList();
-                
-                tailoredAliases.Add(AliasMapping.District);
-            }
+            var inputKeys = new string[input.Count];
+            input.Keys.CopyTo(inputKeys, 0);
+            var isSmallDistrict = input.CountryCode != null && SmallDistrictCountries.Contains(input.CountryCode);
 
             foreach (var key in inputKeys)
             {
-                var alias = tailoredAliases.FirstOrDefault(a => a.Alias == key);
-                if (alias != null &&
-                    (!input.ContainsKey(alias.Name) || string.IsNullOrWhiteSpace(input[alias.Name])))
+                string? targetName;
+                if (!isSmallDistrict && key == "district")
                 {
-                    input[alias.Name] = input[alias.Alias];
+                    targetName = "state_district";
+                }
+                else if (!AliasLookup.TryGetValue(key, out targetName))
+                {
+                    continue;
+                }
+
+                if (!input.TryGetValue(targetName, out var existingValue) || string.IsNullOrWhiteSpace(existingValue))
+                {
+                    input[targetName] = input[key];
                 }
             }
 

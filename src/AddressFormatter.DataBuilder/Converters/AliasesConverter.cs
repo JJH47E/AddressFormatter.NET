@@ -39,7 +39,7 @@ public class AliasesConverter
                     });
                 }
             }
-            
+
             if (parser.Current is not StreamEnd)
             {
                 parser.MoveNext();

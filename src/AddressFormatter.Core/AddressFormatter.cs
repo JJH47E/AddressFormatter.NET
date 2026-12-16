@@ -1,4 +1,5 @@
-using System.Linq;
+using System;
+using System.Collections.Generic;
 using AddressFormatter.Core.Configuration;
 using static AddressFormatter.Core.Configuration.Configuration;
 
@@ -34,7 +35,7 @@ namespace AddressFormatter.Core
             var template = TemplateHelpers.FindTemplate(realInput);
             realInput = AddressCleaner.CleanupInput(realInput, template.Replace, options);
             var result = Renderer.Render(template, realInput);
-            
+
             return result;
         }
 
@@ -47,10 +48,20 @@ namespace AddressFormatter.Core
         public static string[] FormatAddressLines(Address input, AddressFormatterOptions? options = null)
         {
             var result = FormatAddress(input, options);
+            var rawLines = result.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            var lines = new List<string>(rawLines.Length);
 
-            return result.Split('\n').Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
+            foreach (var line in rawLines)
+            {
+                if (!string.IsNullOrWhiteSpace(line))
+                {
+                    lines.Add(line);
+                }
+            }
+
+            return lines.ToArray();
         }
-        
+
         /// <summary>
         /// Formats the given address
         /// </summary>
@@ -58,7 +69,7 @@ namespace AddressFormatter.Core
         /// <param name="options">Optional options for formatting</param>
         /// <returns></returns>
         public string Format(Address input, AddressFormatterOptions? options = null) => FormatAddress(input, options);
-        
+
         /// <summary>
         /// Formats the given address and returns the result as an array of the address lines
         /// </summary>

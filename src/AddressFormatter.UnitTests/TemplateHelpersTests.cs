@@ -14,7 +14,7 @@ public class TemplateHelpersTests
         {
             CountryCode = "DO",
         }.ToInternalAddress();
-        
+
         // Act
         var result = TemplateHelpers.FindTemplate(address);
 
@@ -30,7 +30,7 @@ public class TemplateHelpersTests
         {
             CountryCode = "XX",
         }.ToInternalAddress();
-        
+
         // Act
         var result = TemplateHelpers.FindTemplate(address);
 
@@ -44,9 +44,9 @@ public class TemplateHelpersTests
                                             {{#first}} {{{city}}} || {{{town}}} || {{{village}}} || {{{hamlet}}} || {{{municipality}}} {{/first}}
                                             {{#first}} {{{county}}} || {{{state_district}}} || {{{state}}} || {{{region}}} || {{{island}}}, {{{archipelago}}} {{/first}}
                                             {{{country}}}
-                                            """);
+                                            """.ReplaceLineEndings("\n"));
     }
-    
+
     [Fact]
     public void ChooseTemplateText_WithCountryWithTemplate_ShouldReturnAddressTemplate()
     {
@@ -61,7 +61,7 @@ public class TemplateHelpersTests
             Road = "aa",
             Postcode = "123"
         }.ToInternalAddress();
-        
+
         // Act
         var result = TemplateHelpers.ChooseTemplateText(template, address);
 
@@ -80,7 +80,7 @@ public class TemplateHelpersTests
         };
 
         var address = new Address().ToInternalAddress();
-        
+
         // Act
         var result = TemplateHelpers.ChooseTemplateText(template, address);
 
@@ -99,7 +99,7 @@ public class TemplateHelpersTests
             Road = "aa",
             Postcode = "123"
         }.ToInternalAddress();
-        
+
         // Act
         var result = TemplateHelpers.ChooseTemplateText(template, address);
 
@@ -111,7 +111,7 @@ public class TemplateHelpersTests
                                 {{{postcode}}} {{#first}} {{{postal_city}}} || {{{town}}} || {{{city}}} || {{{village}}} || {{{municipality}}} || {{{hamlet}}} || {{{county}}} || {{{state}}} {{/first}}
                                 {{{archipelago}}}
                                 {{{country}}}
-                                """);
+                                """.ReplaceLineEndings("\n"));
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public class TemplateHelpersTests
         var template = new Template();
 
         var address = new Address().ToInternalAddress();
-        
+
         // Act
         var result = TemplateHelpers.ChooseTemplateText(template, address);
 
@@ -135,6 +135,6 @@ public class TemplateHelpersTests
                                 {{#first}} {{{city}}} || {{{town}}} || {{{village}}} || {{{hamlet}}} || {{{municipality}}} {{/first}}
                                 {{#first}} {{{county}}} || {{{state_district}}} || {{{state}}} || {{{region}}} || {{{island}}}, {{{archipelago}}} {{/first}}
                                 {{{country}}}
-                                """);
+                                """.ReplaceLineEndings("\n"));
     }
 }

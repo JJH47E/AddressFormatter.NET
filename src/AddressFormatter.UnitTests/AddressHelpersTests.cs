@@ -203,7 +203,7 @@ public class AddressHelpersTests
         // Assert
         address.CountryCode.Should().Be("NL");
     }
-    
+
     [Theory]
     [InlineData("streetNumber", "street_number")]
     [InlineData("houseNumber", "house_number")]

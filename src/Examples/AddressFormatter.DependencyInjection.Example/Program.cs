@@ -1,4 +1,4 @@
-﻿using AddressFormatter.Core;
+using AddressFormatter.Core;
 using AddressFormatter.Core.Configuration;
 using AddressFormatter.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;

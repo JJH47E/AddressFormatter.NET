@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Runtime.CompilerServices;
 using AddressFormatter.Core.Configuration;
 using static AddressFormatter.Core.Configuration.Configuration;
@@ -11,22 +10,18 @@ namespace AddressFormatter.Core
         internal static Template FindTemplate(InternalAddress input)
         {
             return !string.IsNullOrWhiteSpace(input.CountryCode) && Templates.TryGetValue(input.CountryCode, out var template) ?
-                template : 
+                template :
                 Templates["default"];
         }
 
         internal static string ChooseTemplateText(Template template, InternalAddress input)
         {
-            var selected = template.AddressTemplate ?? Templates["default"].AddressTemplate!;
-            var required = new[] { "road", "postcode" };
-            var missingValuesCount = required.Count(r => string.IsNullOrWhiteSpace(input[r]));
-
-            if (missingValuesCount == 2)
+            if (string.IsNullOrWhiteSpace(input.Road) && string.IsNullOrWhiteSpace(input.Postcode))
             {
-                selected = template.FallbackTemplate ?? Templates["default"].FallbackTemplate!;
+                return template.FallbackTemplate ?? Templates["default"].FallbackTemplate!;
             }
 
-            return selected;
+            return template.AddressTemplate ?? Templates["default"].AddressTemplate!;
         }
     }
 }

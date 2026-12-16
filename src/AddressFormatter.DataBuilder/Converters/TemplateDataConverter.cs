@@ -10,7 +10,7 @@ public class TemplateDataConverter
     public string ExtractData(string yamlInput)
     {
         var deserializer = new DeserializerBuilder().Build();
-        
+
         var dataMap = deserializer.Deserialize<Dictionary<string, object>>(yamlInput);
         var converted = new Dictionary<string, Template>();
 
@@ -20,9 +20,9 @@ public class TemplateDataConverter
             {
                 continue;
             }
-            
+
             var valueDict = (Dictionary<object, object>)kvp.Value;
-            
+
             converted[kvp.Key] = new Template
             {
                 AddressTemplate = valueDict.TryGetValue("address_template", out var addressTemplate) ? addressTemplate as string : null,

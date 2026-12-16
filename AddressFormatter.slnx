@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Examples/">
+    <Project Path="src/Examples/AddressFormatter.DependencyInjection.Example/AddressFormatter.DependencyInjection.Example.csproj" />
+    <Project Path="src/Examples/AddressFormatter.Example/AddressFormatter.Example.csproj" />
+  </Folder>
+  <Project Path="src/AddressFormatter.Core/AddressFormatter.Core.csproj" />
+  <Project Path="src/AddressFormatter.DataBuilder/AddressFormatter.DataBuilder.csproj" />
+  <Project Path="src/AddressFormatter.DependencyInjection/AddressFormatter.DependencyInjection.csproj" />
+  <Project Path="src/AddressFormatter.UnitTests/AddressFormatter.UnitTests.csproj" />
+</Solution>
