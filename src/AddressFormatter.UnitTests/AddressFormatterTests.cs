@@ -40,7 +40,7 @@ public class AddressFormatterTests
         // Assert
         result.Should().Be("Meat & Eat\nVrijheidstraat 63\n2000 Antwerp\nBelgium\n");
     }
-
+    
     [Fact]
     public void Format_MinimalExample_ShouldReturnFormattedAddress()
     {

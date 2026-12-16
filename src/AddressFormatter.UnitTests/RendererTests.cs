@@ -14,7 +14,7 @@ public class RendererTests
         {
             Road = "House",
         }.ToInternalAddress();
-
+        
         // Act
         var result = Renderer.Render(new Template(), address);
 
@@ -31,7 +31,7 @@ public class RendererTests
             City = "City",
             Village = "Village",
         }.ToInternalAddress();
-
+        
         // Act
         var result = Renderer.Render(new Template(), address);
 
@@ -55,7 +55,7 @@ public class RendererTests
                 new[] { "^House", "Building" }
             }
         };
-
+        
         // Act
         var result = Renderer.Render(template, address);
 
@@ -74,7 +74,7 @@ public class RendererTests
         {
             FallbackTemplate = string.Empty
         };
-
+        
         // Act
         var result = Renderer.Render(template, address);
 

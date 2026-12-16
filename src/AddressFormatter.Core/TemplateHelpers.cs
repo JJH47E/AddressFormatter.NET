@@ -10,7 +10,7 @@ namespace AddressFormatter.Core
         internal static Template FindTemplate(InternalAddress input)
         {
             return !string.IsNullOrWhiteSpace(input.CountryCode) && Templates.TryGetValue(input.CountryCode, out var template) ?
-                template :
+                template : 
                 Templates["default"];
         }
 

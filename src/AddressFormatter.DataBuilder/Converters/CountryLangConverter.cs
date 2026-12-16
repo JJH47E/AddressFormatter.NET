@@ -9,7 +9,7 @@ public class CountryLangConverter
     public string ExtractData(string yamlInput)
     {
         var deserializer = new DeserializerBuilder().Build();
-
+        
         var countryMap = deserializer.Deserialize<Dictionary<string, string>>(yamlInput);
         var convertedMap = new Dictionary<string, string[]>();
 

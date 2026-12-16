@@ -25,7 +25,7 @@ public class AddressCleanerTests
         // Assert
         result.Should().Be(null);
     }
-
+    
     [Fact]
     public void GetStateCode_WithStateDoesNotExist_ShouldReturnNull()
     {
@@ -65,7 +65,7 @@ public class AddressCleanerTests
         // Assert
         result.Should().Be(null);
     }
-
+    
     [Fact]
     public void CleanupInput_WithNumericCountry_ShouldReplaceCountryWithState()
     {
@@ -75,14 +75,14 @@ public class AddressCleanerTests
             Country = "123",
             State = "Slovakia"
         }.ToInternalAddress();
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address);
 
         // Assert
         result.Country.Should().Be("Slovakia");
     }
-
+    
     [Fact]
     public void CleanupInput_WithState_ShouldDetermineStateCode()
     {
@@ -92,14 +92,14 @@ public class AddressCleanerTests
             CountryCode = "US",
             State = "Alabama"
         }.ToInternalAddress();
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address);
 
         // Assert
         result.StateCode.Should().Be("AL");
     }
-
+    
     [Fact]
     public void CleanupInput_WithAddressInDC_ShouldCleanupAddress()
     {
@@ -109,7 +109,7 @@ public class AddressCleanerTests
             CountryCode = "US",
             State = "Washington D.C."
         }.ToInternalAddress();
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address);
 
@@ -118,7 +118,7 @@ public class AddressCleanerTests
         result.State.Should().Be("District of Columbia");
         result.City.Should().Be("Washington");
     }
-
+    
     [Fact]
     public void CleanupInput_WithCounty_ShouldDetermineCountyCode()
     {
@@ -128,14 +128,14 @@ public class AddressCleanerTests
             County = "Alessandria",
             CountryCode = "IT"
         }.ToInternalAddress();
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address);
 
         // Assert
         result.CountyCode.Should().Be("AL");
     }
-
+    
     [Fact]
     public void CleanupInput_WithUnknownComponents_ShouldPutTogetherAttention()
     {
@@ -147,14 +147,14 @@ public class AddressCleanerTests
 
         address["pub"] = "Pub";
         address["name"] = "Henry";
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address);
 
         // Assert
         result.Attention.Should().Be("Pub, Henry");
     }
-
+    
     [Fact]
     public void CleanupInput_WithLongPostcode_ShouldDropLongPostcode()
     {
@@ -163,14 +163,14 @@ public class AddressCleanerTests
         {
             Postcode = "abcdefghijklmnopqrstuvwxyz",
         }.ToInternalAddress();
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address);
 
         // Assert
         result.Postcode.Should().BeNull();
     }
-
+    
     [Fact]
     public void CleanupInput_WithMultiplePostcodes_ShouldDropMultiple()
     {
@@ -179,14 +179,14 @@ public class AddressCleanerTests
         {
             Postcode = "1234;5678",
         }.ToInternalAddress();
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address);
 
         // Assert
         result.Postcode.Should().BeNull();
     }
-
+    
     [Fact]
     public void CleanupInput_WithCommaSeparatedMultiplePostcodes_ShouldPickFirst()
     {
@@ -195,14 +195,14 @@ public class AddressCleanerTests
         {
             Postcode = "12345,56789",
         }.ToInternalAddress();
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address);
 
         // Assert
         result.Postcode.Should().Be("12345");
     }
-
+    
     [Fact]
     public void CleanupInput_WithKeysLookingLikeUrl_ShouldDropKeys()
     {
@@ -211,14 +211,14 @@ public class AddressCleanerTests
         {
             Postcode = "http://google.com",
         }.ToInternalAddress();
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address);
 
         // Assert
         result.Postcode.Should().BeNull();
     }
-
+    
     [Fact]
     public void CleanupInput_WithReplacements_ShouldApplyReplacements()
     {
@@ -238,7 +238,7 @@ public class AddressCleanerTests
             new[] { "city=Alt-Berlin", "Berlin" },
             new[] { "platz=Alt-Berlin", "Berlin" }
         };
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address, replacements);
 
@@ -248,7 +248,7 @@ public class AddressCleanerTests
         result["place"].Should().Be("Alt-Berlin");
         result.City.Should().Be("Berlin");
     }
-
+    
     [Fact]
     public void CleanupInput_WithAbbreviations_ShouldApplyAbbreviations()
     {
@@ -261,14 +261,14 @@ public class AddressCleanerTests
         address["stadt"] = "Stadtteil Hamburg";
         address["place"] = "Alt-Berlin";
         address["platz"] = "Bonn";
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address, [], new AddressFormatterOptions { Abbreviate = true });
 
         // Assert
         result["platz"].Should().Be("Bonn");
     }
-
+    
     [Fact]
     public void CleanupInput_WithUndefinedAbbreviation_ShouldNotThrow()
     {
@@ -277,7 +277,7 @@ public class AddressCleanerTests
         {
             CountryCode = "JP",
         }.ToInternalAddress();
-
+        
         // Act
         var result = AddressCleaner.CleanupInput(address, [], new AddressFormatterOptions { Abbreviate = true });
 
