@@ -3,7 +3,7 @@
     <!-- Shared settings for every project in the repository. -->
 
     <PropertyGroup>
-        <!-- Package version (SemVer). Bump this for each release and tag the release to match (e.g. v2.0.0). -->
+        <!-- Package version (SemVer). Bump this for each release; the release workflow reads it and tags the release as v<Version>. -->
         <Version>2.0.1</Version>
     </PropertyGroup>
 
