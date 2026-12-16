@@ -1,11 +1,15 @@
 name: Publish
 
-# Pushes the .nupkg assets attached to a GitHub release to NuGet.
+# Pushes the .nupkg assets attached to a GitHub release to NuGet, authenticating
+# with NuGet trusted publishing (GitHub OIDC -> short-lived API key); no stored key.
 #
 # Runs automatically when a release is published. Releases created by the
 # "Build, Package and Release" workflow use GITHUB_TOKEN, which does not trigger
 # `release` events, so that workflow calls this one directly via `workflow_call`.
 # It can also be run manually to re-publish an existing release.
+#
+# nuget.org needs a trusted publishing policy for this file (publish.yaml) and for
+# build-and-package.yaml, which calls it.
 on:
   release:
     types: [published]
@@ -15,9 +19,6 @@ on:
         description: 'The release tag to publish (e.g., v2.0.1)'
         required: true
         type: string
-    secrets:
-      NUGET_API_KEY:
-        required: true
   workflow_dispatch:
     inputs:
       tag_version:
@@ -28,6 +29,7 @@ on:
 env:
   DOTNET_VERSION: '10.0.x'
   NUGET_FEED_URL: 'https://api.nuget.org/v3/index.json'
+  NUGET_USER: 'JJH47E' # nuget.org profile name that owns the packages (not an email address)
   ARTIFACT_DIR: ${{ github.workspace }}/nuget_artifacts
 
 jobs:
@@ -35,6 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write # required for NuGet trusted publishing (OIDC)
 
     steps:
       - name: Configure .NET for Publishing
@@ -57,9 +60,16 @@ jobs:
           echo "Downloading artifacts for release tag: $TAG"
           gh release download "$TAG" --dir "$ARTIFACT_DIR" --pattern "*.nupkg"
 
+      # Temporary API keys are valid for one hour, so request one just before pushing.
+      - name: NuGet login (OIDC → temporary API key)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ env.NUGET_USER }}
+
       - name: Publish Packages to NuGet.org
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
           shopt -s nullglob
           packages=("$ARTIFACT_DIR"/*.nupkg)

@@ -95,8 +95,7 @@ jobs:
     needs: publish
     permissions:
       contents: read
+      id-token: write # passed through to publish.yaml for NuGet trusted publishing
     uses: ./.github/workflows/publish.yaml
     with:
       tag_version: ${{ needs.publish.outputs.tag }}
-    secrets:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
