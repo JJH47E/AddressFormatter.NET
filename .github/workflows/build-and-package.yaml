@@ -9,7 +9,7 @@ on:
         type: string
 
 env:
-  DOTNET_VERSION: '8.0.x'
+  DOTNET_VERSION: '10.0.x'
   PACKAGE_DIR: nuget_packages
 
 jobs:
@@ -24,10 +24,12 @@ jobs:
         with:
           submodules: true
 
-      - name: Setup .NET SDK ${{ env.DOTNET_VERSION }}
+      - name: Setup .NET SDK ${{ env.DOTNET_VERSION }} (+ .NET 8 runtime for net8.0 tests/tools)
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          dotnet-version: |
+            8.0.x
+            ${{ env.DOTNET_VERSION }}
 
       - name: Run DataBuilder Tool
         run: |
@@ -35,7 +37,7 @@ jobs:
           dotnet run --project src/AddressFormatter.DataBuilder/AddressFormatter.DataBuilder.csproj --configuration Release
 
       - name: Restore Project Dependencies
-        run: dotnet restore src/AddressFormatter.UnitTests/AddressFormatter.UnitTests.csproj
+        run: dotnet restore AddressFormatter.slnx
 
       - name: Run Unit Tests
         run: dotnet test src/AddressFormatter.UnitTests/AddressFormatter.UnitTests.csproj --configuration Release --no-restore

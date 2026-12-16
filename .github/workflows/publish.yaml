@@ -9,7 +9,7 @@ on:
         type: string
 
 env:
-  DOTNET_VERSION: '8.0.x'
+  DOTNET_VERSION: '10.0.x'
   PACKAGE_DIR: nuget_packages
   NUGET_FEED_URL: 'http://fill.this.out'
 
@@ -21,7 +21,7 @@ jobs:
       - name: Configure .NET for Publishing
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x' 
+          dotnet-version: ${{ env.DOTNET_VERSION }} 
     
       - name: Determine Target Version
         id: get_version
