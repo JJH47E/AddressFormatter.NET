@@ -14,13 +14,4 @@
       <ProjectReference Include="..\AddressFormatter.Core\AddressFormatter.Core.csproj" />
     </ItemGroup>
 
-    <PropertyGroup>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageReadmeFile>README.md</PackageReadmeFile>
-    </PropertyGroup>
-
-    <ItemGroup>
-        <None Include="$(MSBuildThisFileDirectory)..\..\README.md" Pack="true" PackagePath="\" />
-    </ItemGroup>
-
 </Project>
