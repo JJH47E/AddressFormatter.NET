@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-16
+
+No changes to the published packages' behaviour or public API.
+
+### Changed
+
+- Internal: tidied and modernised the `AddressFormatter.DataBuilder` code generator. The generated
+  configuration data is unchanged.
+
 ## [2.0.0] - 2026-12-16
 
 Applies to both `AddressFormatter.Core` and `AddressFormatter.DependencyInjection`.
@@ -71,5 +80,6 @@ Applies to both `AddressFormatter.Core` and `AddressFormatter.DependencyInjectio
 
 - Initial release.
 
+[2.0.1]: https://github.com/JJH47E/AddressFormatter.NET/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/JJH47E/AddressFormatter.NET/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/JJH47E/AddressFormatter.NET/releases/tag/v1.0.0

@@ -1,64 +1,88 @@
 name: Publish
 
-on: 
+# Pushes the .nupkg assets attached to a GitHub release to NuGet, authenticating
+# with NuGet trusted publishing (GitHub OIDC -> short-lived API key); no stored key.
+#
+# Runs automatically when a release is published. Releases created by the
+# "Build, Package and Release" workflow use GITHUB_TOKEN, which does not trigger
+# `release` events, so that workflow calls this one directly via `workflow_call`.
+# It can also be run manually to re-publish an existing release.
+#
+# nuget.org needs a trusted publishing policy for this file (publish.yaml) and for
+# build-and-package.yaml, which calls it.
+on:
+  release:
+    types: [published]
+  workflow_call:
+    inputs:
+      tag_version:
+        description: 'The release tag to publish (e.g., v2.0.1)'
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       tag_version:
-        description: 'The semantic version tag to publish (e.g., v1.0.1)'
+        description: 'The release tag to publish (e.g., v2.0.1)'
         required: true
         type: string
 
 env:
   DOTNET_VERSION: '10.0.x'
-  PACKAGE_DIR: nuget_packages
-  NUGET_FEED_URL: 'http://fill.this.out'
+  NUGET_FEED_URL: 'https://api.nuget.org/v3/index.json'
+  NUGET_USER: 'JJH47E' # nuget.org profile name that owns the packages (not an email address)
+  ARTIFACT_DIR: ${{ github.workspace }}/nuget_artifacts
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # required for NuGet trusted publishing (OIDC)
 
     steps:
       - name: Configure .NET for Publishing
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }} 
-    
-      - name: Determine Target Version
-        id: get_version
-        run: |
-          TAG_VERSION=${{ github.event.inputs.tag_version }}
-          echo "Using required input version: $TAG_VERSION"
-          echo "VERSION=$TAG_VERSION" >> $GITHUB_ENV
-    
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
       - name: Download Release Assets
-        run: |
-          mkdir ${{ github.workspace }}/nuget_artifacts          
-          echo "Downloading artifacts for release tag: ${{ env.VERSION }}"
-          gh release download ${{ env.VERSION }} --dir ${{ github.workspace }}/nuget_artifacts --pattern "*.nupkg"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    
-      - name: Publish Packages to NuGet.org
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag_version || github.event.release.tag_name }}
         run: |
-          PACKAGES_COUNT=$(ls -1 ${{ github.workspace }}/nuget_artifacts/*.nupkg 2>/dev/null | wc -l)
-          if [ $PACKAGES_COUNT -eq 0 ]; then
-            echo "Error: No .nupkg files were found to publish. Download step may have failed or no assets matched the pattern."
+          if [ -z "$TAG" ]; then
+            echo "::error::No release tag was provided."
             exit 1
           fi
-          
-          echo "Found $PACKAGES_COUNT package(s). Publishing..."
-    
-          for package in ${{ github.workspace }}/nuget_artifacts/*.nupkg; do
+
+          mkdir -p "$ARTIFACT_DIR"
+          echo "Downloading artifacts for release tag: $TAG"
+          gh release download "$TAG" --dir "$ARTIFACT_DIR" --pattern "*.nupkg"
+
+      # Temporary API keys are valid for one hour, so request one just before pushing.
+      - name: NuGet login (OIDC → temporary API key)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ env.NUGET_USER }}
+
+      - name: Publish Packages to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          shopt -s nullglob
+          packages=("$ARTIFACT_DIR"/*.nupkg)
+          if [ ${#packages[@]} -eq 0 ]; then
+            echo "::error::No .nupkg files were found to publish. Download step may have failed or no assets matched the pattern."
+            exit 1
+          fi
+
+          echo "Found ${#packages[@]} package(s). Publishing..."
+          for package in "${packages[@]}"; do
             echo "Publishing $package..."
             dotnet nuget push "$package" \
-              --source "${{ env.NUGET_FEED_URL }}" \
-              --api-key "${{ secrets.NUGET_API_KEY }}" \
+              --source "$NUGET_FEED_URL" \
+              --api-key "$NUGET_API_KEY" \
               --skip-duplicate
           done
-        
-        env:
-          # MANDATORY: This secret must be configured in your repository settings
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-          
-      - name: Cleanup Artifacts
-        run: rm -rf ${{ github.workspace }}/nuget_artifacts
