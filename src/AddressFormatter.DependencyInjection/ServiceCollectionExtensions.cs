@@ -1,5 +1,5 @@
-using Microsoft.Extensions.DependencyInjection;
 using AddressFormatter.Core;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AddressFormatter.DependencyInjection
 {
@@ -12,7 +12,7 @@ namespace AddressFormatter.DependencyInjection
         /// <returns>The updated IServiceCollection.</returns>
         public static IServiceCollection AddAddressFormatter(this IServiceCollection services)
         {
-            services.AddTransient<IAddressFormatter, Core.AddressFormatter>();
+            services.AddSingleton<IAddressFormatter, Core.AddressFormatter>();
 
             return services;
         }

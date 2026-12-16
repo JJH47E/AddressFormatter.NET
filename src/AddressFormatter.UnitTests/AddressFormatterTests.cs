@@ -26,9 +26,12 @@ public class AddressFormatterTests
             HouseNumber = "63",
             Neighbourhood = "Sint-Andries",
             Postcode = "2000",
-            Restaurant = "Meat & Eat",
             Road = "Vrijheidstraat",
-            State = "Flanders"
+            State = "Flanders",
+            CustomComponents = new Dictionary<string, string?>
+            {
+                { "restaurant", "Meat & Eat" }
+            }
         };
 
         // Act
@@ -68,9 +71,12 @@ public class AddressFormatterTests
             HouseNumber = "63",
             Neighbourhood = "Sint-Andries",
             Postcode = "2000",
-            Restaurant = "Meat & Eat",
             Road = "Vrijheidstraat",
-            State = "Flanders"
+            State = "Flanders",
+            CustomComponents = new Dictionary<string, string?>
+            {
+                { "restaurant", "Meat & Eat" }
+            }
         };
 
         // Act
@@ -97,9 +103,12 @@ public class AddressFormatterTests
             HouseNumber = "63",
             Neighbourhood = "Sint-Andries",
             Postcode = "2000",
-            Restaurant = "Meat & Eat",
             Road = "Vrijheidstraat",
-            State = "Flanders"
+            State = "Flanders",
+            CustomComponents = new Dictionary<string, string?>
+            {
+                { "restaurant", "Meat & Eat" }
+            }
         };
 
         // Act
@@ -123,9 +132,12 @@ public class AddressFormatterTests
             HouseNumber = "63",
             Neighbourhood = "Sint-Andries",
             Postcode = "2000",
-            Restaurant = "Meat & Eat",
             Road = "Vrijheidstraat",
-            State = "Flanders"
+            State = "Flanders",
+            CustomComponents = new Dictionary<string, string?>
+            {
+                { "restaurant", "Meat & Eat" }
+            }
         };
 
         // Act
@@ -152,9 +164,12 @@ public class AddressFormatterTests
             HouseNumber = "63",
             Neighbourhood = "Sint-Andries",
             Postcode = "2000",
-            Restaurant = "Meat & Eat",
             Road = "Vrijheidstraat",
-            State = "Flanders"
+            State = "Flanders",
+            CustomComponents = new Dictionary<string, string?>
+            {
+                { "restaurant", "Meat & Eat" }
+            }
         };
 
         // Act

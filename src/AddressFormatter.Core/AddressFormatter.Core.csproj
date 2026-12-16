@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <TargetFramework>netstandard2.1</TargetFramework>
@@ -6,18 +6,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Nustache" Version="1.16.0.10" />
-      <PackageReference Include="System.Text.Json" Version="10.0.0" />
+      <PackageReference Include="Stubble.Core" Version="1.10.8" />
     </ItemGroup>
-
-    <PropertyGroup>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageReadmeFile>README.md</PackageReadmeFile>
-    </PropertyGroup>
-
-    <ItemGroup>
-        <None Include="$(MSBuildThisFileDirectory)..\..\README.md" Pack="true" PackagePath="\" />
-    </ItemGroup>
-
 
 </Project>

@@ -9,7 +9,7 @@ on:
         type: string
 
 env:
-  DOTNET_VERSION: '8.0.x'
+  DOTNET_VERSION: '10.0.x'
   PACKAGE_DIR: nuget_packages
 
 jobs:
@@ -35,7 +35,7 @@ jobs:
           dotnet run --project src/AddressFormatter.DataBuilder/AddressFormatter.DataBuilder.csproj --configuration Release
 
       - name: Restore Project Dependencies
-        run: dotnet restore
+        run: dotnet restore AddressFormatter.slnx
 
       - name: Run Unit Tests
         run: dotnet test src/AddressFormatter.UnitTests/AddressFormatter.UnitTests.csproj --configuration Release --no-restore

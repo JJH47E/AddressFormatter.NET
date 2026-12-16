@@ -81,4 +81,72 @@ public class RendererTests
         // Assert
         result.Should().Be("House\n");
     }
+
+    [Fact]
+    public void RenderTemplate_WithRepeatedCommaSeparatedChunks_ShouldDedupeWithinLine()
+    {
+        // Arrange
+        var address = new Address
+        {
+            Road = "Calle 2",
+            City = "Limón",
+            Neighbourhood = "Barrio Hospital"
+        }.ToInternalAddress();
+
+        var template = new Template
+        {
+            AddressTemplate = "{{{road}}}\n{{{city}}}, {{{city}}}, {{{neighbourhood}}}\n"
+        };
+
+        // Act
+        var result = Renderer.Render(template, address);
+
+        // Assert
+        result.Should().Be("Calle 2\nLimón, Barrio Hospital\n");
+    }
+
+    [Fact]
+    public void RenderTemplate_WithRepeatedLines_ShouldDedupeLines()
+    {
+        // Arrange
+        var address = new Address
+        {
+            Road = "Main Street",
+            City = "Springfield"
+        }.ToInternalAddress();
+
+        var template = new Template
+        {
+            AddressTemplate = "{{{road}}}\n{{{city}}}\n{{{city}}}\n"
+        };
+
+        // Act
+        var result = Renderer.Render(template, address);
+
+        // Assert
+        result.Should().Be("Main Street\nSpringfield\n");
+    }
+
+    [Fact]
+    public void RenderTemplate_WithNewYorkRepeated_ShouldNotDedupeNewYork()
+    {
+        // Arrange
+        var address = new Address
+        {
+            Road = "Broadway",
+            City = "New York",
+            State = "New York"
+        }.ToInternalAddress();
+
+        var template = new Template
+        {
+            AddressTemplate = "{{{road}}}\n{{{city}}}, {{{state}}}\n"
+        };
+
+        // Act
+        var result = Renderer.Render(template, address);
+
+        // Assert
+        result.Should().Be("Broadway\nNew York, New York\n");
+    }
 }

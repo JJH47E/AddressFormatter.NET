@@ -1,0 +1,23 @@
+<Project>
+
+    <!-- Shared settings for every project in the repository. -->
+
+    <PropertyGroup>
+        <!-- Package version (SemVer). Bump this for each release and tag the release to match (e.g. v2.0.0). -->
+        <Version>2.0.0</Version>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageProjectUrl>https://github.com/JJH47E/AddressFormatter.NET</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/JJH47E/AddressFormatter.NET</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageReleaseNotes>See https://github.com/JJH47E/AddressFormatter.NET/blob/main/CHANGELOG.md</PackageReleaseNotes>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+    </ItemGroup>
+
+</Project>

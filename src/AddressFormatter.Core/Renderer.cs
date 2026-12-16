@@ -1,22 +1,40 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using AddressFormatter.Core.Configuration;
-using Nustache.Core;
+using Stubble.Core;
+using Stubble.Core.Builders;
+using Stubble.Core.Parser;
 
 [assembly: InternalsVisibleTo("AddressFormatter.UnitTests")]
 namespace AddressFormatter.Core
 {
     using Template = global::AddressFormatter.Core.Configuration.Template;
 
-    internal class Renderer
+    internal sealed class Renderer
     {
-        private const RegexOptions DefaultOptions = 
-            RegexOptions.Singleline | 
+        private const RegexOptions DefaultOptions =
+            RegexOptions.Singleline |
             RegexOptions.Compiled;
-        
+
+        // Stubble's default parsed-template cache only holds 15 entries. Every country template and
+        // every {{#first}} section body is a separate entry, so a multi-country workload would
+        // re-parse templates constantly. Size it to comfortably hold every bundled template.
+        private const uint TemplateCacheSize = 4096;
+
+        private static readonly StubbleVisitorRenderer _stubbleVisitorRenderer = new StubbleBuilder()
+            .Configure(settings => settings.SetMustacheParser(new CachedMustacheParser(TemplateCacheSize)))
+            .Build();
+
+        private static readonly Regex FirstSeparatorRegex =
+            new Regex(@"\s*\|\|\s*", RegexOptions.Compiled);
+
+        private static readonly ConcurrentDictionary<string, Regex> PostFormatRegexCache =
+            new ConcurrentDictionary<string, Regex>(StringComparer.Ordinal);
+
         private static readonly (Regex, string)[] CleanupReplacementsRegex = new[]
         {
             (new Regex(@"[\},\s]+$", DefaultOptions), ""),
@@ -33,92 +51,153 @@ namespace AddressFormatter.Core
             (new Regex(@"\n\n+", DefaultOptions), "\n")
         };
 
-        private static  string Dedupe(string[] inputChunks, string delimiter, Action<string>? modifier = null)
-        {
-            var seen = new Dictionary<string, int>();
-            var result = new List<string>();
+        private static bool IsNewYork(string chunk) =>
+            string.Equals(chunk, "new york", StringComparison.OrdinalIgnoreCase);
 
-            foreach (var chunk in inputChunks)
+        /// <summary>
+        /// Removes repeated ", "-separated chunks from a single line.
+        /// </summary>
+        private static string DedupeChunks(string line)
+        {
+            if (line.IndexOf(", ", StringComparison.Ordinal) < 0)
+            {
+                return line;
+            }
+
+            var chunks = line.Split(", ");
+            var seen = new HashSet<string>(chunks.Length, StringComparer.Ordinal);
+            var result = new List<string>(chunks.Length);
+
+            foreach (var chunk in chunks)
             {
                 var trimmedChunk = chunk.Trim();
 
-                if (trimmedChunk.ToLower() == "new york")
+                // "New York" is never deduped (e.g. "New York, New York")
+                if (IsNewYork(trimmedChunk))
                 {
-                    seen[trimmedChunk] = 1;
+                    seen.Add(trimmedChunk);
                     result.Add(trimmedChunk);
                     continue;
                 }
 
-                if (!seen.ContainsKey(trimmedChunk))
+                if (seen.Add(trimmedChunk))
                 {
-                    seen[trimmedChunk] = 1;
-
-                    var copy = $"{trimmedChunk}";
-                    modifier?.Invoke(copy);
-                    result.Add(copy);
+                    result.Add(trimmedChunk);
                 }
             }
 
-            return string.Join(delimiter, result);
+            return string.Join(", ", result);
+        }
+
+        /// <summary>
+        /// Removes repeated lines, and repeated ", "-separated chunks within each line.
+        /// </summary>
+        private static string Dedupe(string text)
+        {
+            var lines = text.Split('\n');
+            var seen = new HashSet<string>(lines.Length, StringComparer.Ordinal);
+            var result = new StringBuilder(text.Length);
+            var isFirstLine = true;
+
+            foreach (var line in lines)
+            {
+                var trimmedLine = line.Trim();
+                string? toAppend = null;
+
+                if (IsNewYork(trimmedLine))
+                {
+                    seen.Add(trimmedLine);
+                    toAppend = trimmedLine;
+                }
+                else if (seen.Add(trimmedLine))
+                {
+                    toAppend = DedupeChunks(trimmedLine);
+                }
+
+                if (toAppend != null)
+                {
+                    if (!isFirstLine)
+                    {
+                        result.Append('\n');
+                    }
+
+                    result.Append(toAppend);
+                    isFirstLine = false;
+                }
+            }
+
+            return result.ToString();
         }
 
         private static string CleanupRender(string text)
         {
-            var modifiedText = $"{text}";
-            foreach (var replacementRegex in CleanupReplacementsRegex)
+            var modifiedText = text;
+            foreach (var (regex, replacement) in CleanupReplacementsRegex)
             {
-                modifiedText = replacementRegex.Item1.Replace(modifiedText, replacementRegex.Item2);
-                modifiedText = Dedupe(modifiedText.Split('\n'), "\n", s =>
-                {
-                    Dedupe(s.Split(", "), ", ");
-                });
+                modifiedText = regex.Replace(modifiedText, replacement);
             }
 
-            return modifiedText.Trim();
+            return Dedupe(modifiedText).Trim();
         }
-        
-        private static Lambda<string, object> GetFirstHelper(Dictionary<string, string?> input)
-        {
-            var objectInput = input.ToDictionary(kvp => kvp.Key, kvp => (object?)kvp.Value);
 
+        private static Func<string, object> GetFirstHelper(Dictionary<string, object?> objectInput)
+        {
             return templateBody =>
             {
-                var possibilitiesString = Nustache.Core.Render.StringToString(templateBody, objectInput);
-            
-                var possibilities = Regex.Split(possibilitiesString, @"\s*\|\|\s*");
+                var possibilitiesString = _stubbleVisitorRenderer.Render(templateBody, objectInput);
+                var possibilities = FirstSeparatorRegex.Split(possibilitiesString);
 
-                return possibilities
-                    .FirstOrDefault(b => !string.IsNullOrEmpty(b)) ?? string.Empty;
+                foreach (var possibility in possibilities)
+                {
+                    if (!string.IsNullOrEmpty(possibility))
+                    {
+                        return possibility;
+                    }
+                }
+
+                return string.Empty;
             };
         }
 
         internal static string Render(Template template, InternalAddress input)
         {
             var templateText = TemplateHelpers.ChooseTemplateText(template, input);
-            var templateInput = input.ToDictionary(kvp => kvp.Key, kvp => (object?)kvp.Value);
-            templateInput["first"] = GetFirstHelper(input); 
-            
-            var render = Nustache.Core.Render.StringToString(templateText, templateInput);
+            var templateInput = new Dictionary<string, object?>(input.Count + 1, StringComparer.Ordinal);
+            foreach (var kvp in input)
+            {
+                templateInput[kvp.Key] = kvp.Value;
+            }
+
+            templateInput["first"] = GetFirstHelper(templateInput);
+
+            var render = _stubbleVisitorRenderer.Render(templateText, templateInput);
             render = CleanupRender(render);
 
             if (template.PostFormatReplace != null)
             {
                 foreach (var replacement in template.PostFormatReplace)
                 {
-                    render = Regex.Replace(render, replacement[0], replacement[1]);
+                    var postFormatRegex = PostFormatRegexCache.GetOrAdd(
+                        replacement[0],
+                        pattern => new Regex(pattern, RegexOptions.Compiled));
+                    render = postFormatRegex.Replace(render, replacement[1]);
                 }
             }
-        
+
             render = CleanupRender(render);
 
             if (string.IsNullOrWhiteSpace(render))
             {
-                render = CleanupRender(
-                    string.Join(", ", 
-                        input.Values
-                            .Where(s => !string.IsNullOrWhiteSpace(s))
-                    )
-                );
+                var fallbackValues = new List<string>(input.Count);
+                foreach (var value in input.Values)
+                {
+                    if (!string.IsNullOrWhiteSpace(value))
+                    {
+                        fallbackValues.Add(value!);
+                    }
+                }
+
+                render = CleanupRender(string.Join(", ", fallbackValues));
             }
 
             return render + "\n";
