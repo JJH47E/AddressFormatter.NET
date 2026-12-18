@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-18
+
+No changes to the published packages' behaviour or public API.
+
+### Added
+
+- Package icon for `AddressFormatter.Core` and `AddressFormatter.DependencyInjection`.
+- Snapshot tests that run all of OpenCage's `address-formatting` test cases (468 country cases
+  across 250 countries and territories, plus fallback and abbreviation cases) and check the output
+  matches exactly.
+
+### Changed
+
+- New NuGet package descriptions and tags.
+- Rewrote the README, which is also shown on NuGet. Fixed its example without dependency injection,
+  which called an `AddressFormatter.Format` method that doesn't exist; it now uses
+  `AddressFormatter.Core.AddressFormatter.FormatAddress`.
+
 ## [2.0.1] - 2026-12-16
 
 No changes to the published packages' behaviour or public API.
@@ -80,6 +98,7 @@ Applies to both `AddressFormatter.Core` and `AddressFormatter.DependencyInjectio
 
 - Initial release.
 
+[2.0.2]: https://github.com/JJH47E/AddressFormatter.NET/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/JJH47E/AddressFormatter.NET/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/JJH47E/AddressFormatter.NET/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/JJH47E/AddressFormatter.NET/releases/tag/v1.0.0

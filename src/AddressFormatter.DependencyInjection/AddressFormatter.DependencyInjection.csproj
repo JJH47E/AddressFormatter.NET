@@ -4,6 +4,7 @@
         <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <Description>Microsoft.Extensions.DependencyInjection integration for AddressFormatter.NET, the universal postal address formatter for .NET. Call services.AddAddressFormatter() and inject IAddressFormatter to format addresses for 250+ countries and territories.</Description>
     </PropertyGroup>
 
     <ItemGroup>
